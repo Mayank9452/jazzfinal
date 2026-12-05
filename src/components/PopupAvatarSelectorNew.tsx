@@ -1,0 +1,421 @@
+"use client";
+
+import React, { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Check, Lock, Sparkles, Loader2, Trophy } from "lucide-react";
+import { Button } from "./ui/button";
+import { useLanguage } from "./context/LanguageContext";
+
+export interface UserAvatarItem {
+    id: string | number;
+    name?: string | null;
+    img: string;
+    coins: string | number;
+    type?: string | number;
+}
+
+export interface AvatarSaveResult {
+    success: boolean;
+    description?: string;
+    message?: string;
+}
+
+interface PopupAvatarSelectorProps {
+    isShow: boolean;
+    onClose: () => void;
+    selectedAvatar: string;
+    currentAvatar?: string;
+    onSelect: (avatar: string) => void;
+    onSave: (
+        avatar: string,
+        cost: number,
+        imageId?: string | number
+    ) => Promise<AvatarSaveResult | void> | AvatarSaveResult | void;
+    userCoins?: number;
+    userImages?: UserAvatarItem[];
+}
+
+const AVAILABLE_AVATAR_COUNT = 17;
+const AVAILABLE_AVATAR_FILES = new Set(
+    Array.from({ length: AVAILABLE_AVATAR_COUNT }, (_, i) => `${i + 1}.png`)
+);
+
+const DEFAULT_AVATARS: UserAvatarItem[] = Array.from(
+    { length: AVAILABLE_AVATAR_COUNT },
+    (_, i) => ({
+        id: String(i + 1),
+        name: null,
+        img: `${i + 1}.png`,
+        coins: 0,
+        type: "1",
+    })
+);
+
+const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
+    isShow,
+    onClose,
+    selectedAvatar,
+    currentAvatar = "1.png",
+    onSelect,
+    onSave,
+    userCoins = 0,
+    userImages,
+}) => {
+    const { t } = useLanguage();
+    const [showRedeemConfirm, setShowRedeemConfirm] = useState(false);
+    const [showCongrats, setShowCongrats] = useState(false);
+    const [congratsDescription, setCongratsDescription] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    const avatars = useMemo<UserAvatarItem[]>(() => {
+        if (Array.isArray(userImages) && userImages.length > 0) {
+            const filtered = userImages
+                .filter((item) => AVAILABLE_AVATAR_FILES.has(String(item.img)))
+                .slice(0, AVAILABLE_AVATAR_COUNT);
+            if (filtered.length > 0) {
+                return filtered;
+            }
+        }
+        return DEFAULT_AVATARS;
+    }, [userImages]);
+
+    const selectedItem = useMemo(
+        () => avatars.find((item) => item.img === selectedAvatar),
+        [avatars, selectedAvatar]
+    );
+
+    const selectedCost = Number(selectedItem?.coins ?? 0) || 0;
+    const isCurrentSelected = selectedAvatar === currentAvatar;
+    const effectiveCost = isCurrentSelected ? 0 : selectedCost;
+    const isInsufficientCoins = !isCurrentSelected && selectedCost > userCoins;
+
+    useEffect(() => {
+        if (!isShow) {
+            setShowRedeemConfirm(false);
+            setShowCongrats(false);
+            setCongratsDescription("");
+            setIsSubmitting(false);
+            setErrorMessage(null);
+        }
+    }, [isShow]);
+
+    const handleCloseAll = () => {
+        if (isSubmitting) return;
+        setShowRedeemConfirm(false);
+        setShowCongrats(false);
+        setCongratsDescription("");
+        setErrorMessage(null);
+        onClose();
+    };
+
+    const performSave = async (costToDeduct: number) => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        setErrorMessage(null);
+        try {
+            const imageId = selectedItem?.id ?? selectedAvatar.split(".")[0];
+            const result = await onSave(selectedAvatar, costToDeduct, imageId);
+            if (result && result.success === false) {
+                setShowRedeemConfirm(false);
+                setErrorMessage(
+                    result.message || "Failed to update profile image. Please try again."
+                );
+                return;
+            }
+            setShowRedeemConfirm(false);
+            setCongratsDescription(
+                result?.description || "Your profile avatar has been updated."
+            );
+            setShowCongrats(true);
+        } catch (err: any) {
+            setShowRedeemConfirm(false);
+            setErrorMessage(
+                err?.message || "Failed to update profile image. Please try again."
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleSaveClick = () => {
+        if (isInsufficientCoins || isSubmitting) return;
+        if (effectiveCost > 0) {
+            setErrorMessage(null);
+            setShowRedeemConfirm(true);
+        } else {
+            void performSave(0);
+        }
+    };
+
+    return (
+        <>
+            <AnimatePresence>
+                {isShow && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/40 backdrop-blur-[10px] z-[100] flex items-center justify-center p-4 will-change-transform"
+                        onClick={() => {
+                            if (!showRedeemConfirm && !showCongrats) {
+                                handleCloseAll();
+                            }
+                        }}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.9, opacity: 0, y: 20 }}
+                            transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="relative bg-[#282828c2] dark:bg-[#0000002b] border border-white/20 rounded-[2.5rem] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-col items-center gap-4 overflow-hidden w-full max-w-sm will-change-transform"
+                        >
+                            {/* Glowing Corner Accents */}
+                            <div className="absolute top-0 left-0 w-12 h-12 border-t-2 border-l-2 border-brand-yellow-100 rounded-tl-[2.5rem] pointer-events-none" />
+                            <div className="absolute top-0 right-0 w-12 h-12 border-t-2 border-r-2 border-brand-yellow-100 rounded-tr-[2.5rem] pointer-events-none" />
+                            <div className="absolute bottom-0 left-0 w-12 h-12 border-b-2 border-l-2 border-brand-yellow-100 rounded-bl-[2.5rem] pointer-events-none" />
+                            <div className="absolute bottom-0 right-0 w-12 h-12 border-b-2 border-r-2 border-brand-yellow-100 rounded-br-[2.5rem] pointer-events-none" />
+
+                            {/* Close Button */}
+                            <button
+                                onClick={handleCloseAll}
+                                disabled={isSubmitting}
+                                className="absolute z-[50] top-4 right-4 w-10 h-10 rounded-full bg-white/5 hover:bg-white/10 active:scale-90 border-2 border-brand-yellow-100 flex items-center justify-center transition-all disabled:opacity-50"
+                            >
+                                <X className="h-5 w-5 text-white/60 hover:text-white" />
+                            </button>
+
+                            <div className="relative z-10 w-full pt-4">
+                                {/* Header */}
+                                <div className="text-center mb-6 px-10">
+                                    <h2 className="text-xl font-semibold text-brand-yellow-100 mb-1 leading-tight">
+                                        {t.chooseYourAvatar || "Choose Your Avatar"}
+                                    </h2>
+                                </div>
+
+                                {/* Avatar Grid - 3 Columns */}
+                                <div className="grid grid-cols-3 gap-x-3 gap-y-4 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar bg-white/5 p-3 rounded-2xl">
+                                    {avatars.map((avatarItem) => {
+                                        const avatar = avatarItem.img;
+                                        const cost = Number(avatarItem.coins || 0) || 0;
+                                        const isAffordable = userCoins >= cost || avatar === currentAvatar;
+                                        const isSelected = selectedAvatar === avatar;
+
+                                        return (
+                                            <div key={String(avatarItem.id)} className="flex flex-col items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setErrorMessage(null);
+                                                        onSelect(avatar);
+                                                    }}
+                                                    className={`relative aspect-square w-full rounded-[2rem] bg-white/10 border transition-all duration-200 active:scale-95 flex items-center justify-center ${isSelected
+                                                        ? "ring-2 ring-brand-yellow-100 ring-offset-2 ring-offset-[#111] border-transparent scale-105"
+                                                        : isAffordable
+                                                            ? "ring-0 border-white/10 hover:border-white/20 hover:bg-white/15"
+                                                            : "ring-0 border-white/5 bg-white/5 hover:border-white/10"
+                                                        }`}
+                                                >
+                                                    <img
+                                                        src={`/assets/users/${avatar}`}
+                                                        alt={avatar}
+                                                        className="w-full h-full object-cover transition-all duration-200"
+                                                        loading="lazy"
+                                                    />
+                                                    {isSelected && (
+                                                        <div className="absolute inset-0 bg-brand-yellow-100/20 flex items-center justify-center rounded-[2rem] overflow-hidden">
+                                                            <div className="w-6 h-6 bg-brand-yellow-100 rounded-full flex items-center justify-center shadow-lg">
+                                                                <Check className="w-3 h-3 text-blue-main" strokeWidth={4} />
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                    {!isAffordable && (
+                                                        <div className="absolute bottom-1.5 right-1.5 w-6 h-6 bg-black/60 border border-brand-yellow-100/30 rounded-full flex items-center justify-center shadow-lg">
+                                                            <Lock className="w-3 h-3 text-brand-yellow-100" />
+                                                        </div>
+                                                    )}
+                                                </button>
+
+                                                {/* Cost layout below image */}
+                                                <div className="flex items-center gap-1 bg-[#5e5e5e47] px-2 py-0.5 rounded-full border border-white/5">
+                                                    <span className={`text-xs font-medium ${isAffordable ? "text-white" : "text-brand-gold-100 font-extrabold"}`}>
+                                                        {cost > 0 ? cost : "Free"}
+                                                    </span>
+                                                    {cost > 0 && (
+                                                        <img
+                                                            src="/assets/images/img/gold-coin.png"
+                                                            alt="coin"
+                                                            className="w-3 h-3 object-contain"
+                                                        />
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                {isInsufficientCoins && (
+                                    <p className="mt-3 text-center text-xs font-semibold text-brand-gold-100">
+                                        Insufficient play coins. You need {selectedCost} coins ({userCoins} available).
+                                    </p>
+                                )}
+
+                                {errorMessage && (
+                                    <p className="mt-3 text-center text-xs font-semibold text-red-400">
+                                        {errorMessage}
+                                    </p>
+                                )}
+
+                                {/* Save Button */}
+                                <div className={isInsufficientCoins || errorMessage ? "mt-3" : "mt-8"}>
+                                    <Button
+                                        type="button"
+                                        disabled={isInsufficientCoins || isSubmitting}
+                                        className="text-base h-12 w-full bg-gradient-to-r from-[#ffd43f] to-[#ffb800] text-black font-semibold rounded-2xl shadow-lg shadow-pink-900/20 border-2 border-white transition-all hover:from-[#ffe066] hover:to-[#ffd014] active:scale-95 cursor-pointer"
+                                        onClick={handleSaveClick}
+                                    >
+                                        {isSubmitting ? (
+                                            <span className="flex items-center justify-center gap-2">
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                Saving...
+                                            </span>
+                                        ) : (
+                                            t.saveProfile || "Save Profile"
+                                        )}
+                                    </Button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
+            {/* Coins Deduction Confirmation Popup */}
+            <AnimatePresence>
+                {showRedeemConfirm && (
+                    <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={() => {
+                                if (!isSubmitting) setShowRedeemConfirm(false);
+                            }}
+                            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                        />
+                        <motion.div
+                            initial={{ scale: 0.85, opacity: 0, y: 20 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.85, opacity: 0, y: 20 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="border-2 bg-[#282828c2] dark:bg-[#0000002b] border-white/30 w-full max-w-sm rounded-[28px] p-6 shadow-2xl relative overflow-hidden text-white z-10 flex flex-col items-center text-center"
+                        >
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    if (!isSubmitting) setShowRedeemConfirm(false);
+                                }}
+                                disabled={isSubmitting}
+                                className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center border border-white/20 cursor-pointer disabled:opacity-50"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+
+                            <div className="flex flex-col items-center">
+                                <div className="w-16 h-16 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 flex items-center justify-center mb-3">
+                                    <img
+                                        src="/assets/images/img/gold-coin.png"
+                                        alt="Play Coins"
+                                        className="w-8 h-8 object-contain"
+                                    />
+                                </div>
+                                <h3 className="text-lg font-bold text-white mb-2">
+                                    Redeem Avatar
+                                </h3>
+                                <p className="text-sm text-white/80 leading-relaxed">
+                                    <span className="font-bold text-[#FFCA20]">
+                                        {effectiveCost}
+                                    </span>{" "}
+                                    play coins will be deducted from your account.
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                disabled={isSubmitting}
+                                onClick={() => void performSave(effectiveCost)}
+                                className="mt-5 w-full py-3 rounded-2xl bg-brand-gradient text-brand-black-100 font-semibold text-base border-2 border-white cursor-pointer active:scale-95 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+                            >
+                                {isSubmitting ? (
+                                    <>
+                                        <Loader2 className="w-4 h-4 animate-spin" />
+                                        <span>Redeeming...</span>
+                                    </>
+                                ) : (
+                                    "Redeem Now"
+                                )}
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+
+            {/* Congratulations Popup */}
+            <AnimatePresence>
+                {showCongrats && (
+                    <div className="fixed inset-0 z-[130] flex items-center justify-center p-4">
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            onClick={handleCloseAll}
+                            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                        />
+                        <motion.div
+                            initial={{ scale: 0.85, opacity: 0, y: 20 }}
+                            animate={{ scale: 1, opacity: 1, y: 0 }}
+                            exit={{ scale: 0.85, opacity: 0, y: 20 }}
+                            onClick={(e) => e.stopPropagation()}
+                            className="border-2 bg-[#282828c2] dark:bg-[#0000002b] border-white/30 w-full max-w-sm rounded-[28px] p-6 shadow-2xl relative overflow-hidden text-white z-10 flex flex-col items-center text-center"
+                        >
+                            <button
+                                type="button"
+                                onClick={handleCloseAll}
+                                className="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center border border-white/20 cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+
+                            <div className="flex flex-col items-center">
+                                <div className="w-20 h-20 rounded-full bg-[#FFCA20]/15 border-2 border-[#FFCA20]/60 flex items-center justify-center mb-3">
+                                    <Trophy className="w-10 h-10 text-[#FFCA20]" />
+                                </div>
+                                <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    Avatar Unlocked!
+                                </div>
+                                <h3 className="text-xl font-black text-white mb-2">
+                                    Congratulations
+                                </h3>
+                                <p className="text-sm text-white/85">
+                                    {congratsDescription}
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={handleCloseAll}
+                                className="mt-5 w-full py-3 rounded-2xl bg-brand-gradient text-brand-black-100 font-semibold text-base border-2 border-white cursor-pointer active:scale-95 transition-all"
+                            >
+                                OK
+                            </button>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
+        </>
+    );
+};
+
+export default PopupAvatarSelectorNew;

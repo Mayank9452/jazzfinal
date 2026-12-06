@@ -221,7 +221,7 @@ export const LeaderboardJazzStatic: React.FC = () => {
               </div>
               <div className="flex-1 flex items-center justify-center gap-2">
                 <img
-                  src="/assets/images/img/trophy.png"
+                  src="/assets/images/trophy.png"
                   alt="Trophy"
                   className="w-10 h-8 object-contain"
                 />

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Check, Lock, Sparkles, Loader2, Trophy } from "lucide-react";
+import { X, Check, Lock, Sparkles, Loader2, Trophy, Coins } from "lucide-react";
 import { Button } from "./ui/button";
 import { useLanguage } from "./context/LanguageContext";
 
@@ -243,11 +243,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
                                                         {cost > 0 ? cost : "Free"}
                                                     </span>
                                                     {cost > 0 && (
-                                                        <img
-                                                            src="/assets/images/img/gold-coin.png"
-                                                            alt="coin"
-                                                            className="w-3 h-3 object-contain"
-                                                        />
+                                                        <Coins className="w-3 h-3 text-[#FFCA20] shrink-0" />
                                                     )}
                                                 </div>
                                             </div>
@@ -324,11 +320,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
 
                             <div className="flex flex-col items-center">
                                 <div className="w-16 h-16 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 flex items-center justify-center mb-3">
-                                    <img
-                                        src="/assets/images/img/gold-coin.png"
-                                        alt="Coins"
-                                        className="w-8 h-8 object-contain"
-                                    />
+                                    <Coins className="w-8 h-8 text-[#FFCA20]" />
                                 </div>
                                 <h3 className="text-lg font-bold text-white mb-2">
                                     Redeem Avatar

@@ -130,7 +130,7 @@ export function TopBarUpdatedNew() {
                     <div className="absolute left-1/2 -translate-x-1/2 z-10 flex items-center justify-center">
                         <Link to="/" className="flex items-center">
                             <img
-                                src={isDark ? "/assets/images/img/gamenow.png" : "/assets/images/img/gamenow-logo.png"}
+                                src={isDark ? "/assets/images/gamenow.png" : "/assets/images/gamenow-logo.png"}
                                 alt="GameNow Logo"
                                 className="w-[75px] object-contain transition-transform duration-300 hover:scale-105"
                             />

@@ -446,7 +446,7 @@ const HeroTournamentPageStatic: React.FC = () => {
                                         className={`flex flex-col items-center justify-between h-full w-full active:scale-95 transition-all px-1 py-1 border-none bg-transparent cursor-pointer ${isDarkTheme ? "hover:bg-white/5" : "hover:bg-slate-200/50"} rounded-xl`}
                                     >
                                         <div className="flex-1 flex items-center justify-center w-full">
-                                            <img src="/assets/images/img/trophy.png" className="w-9 h-9 object-contain" alt="Leaderboard" />
+                                            <img src="/assets/images/trophy.png" className="w-9 h-9 object-contain" alt="Leaderboard" />
                                         </div>
                                         <span className={`text-sm font-medium mt-2 shrink-0 whitespace-nowrap ${isDarkTheme ? "text-white/50" : "text-slate-500"}`}>
                                             Leaderboard
@@ -505,7 +505,7 @@ const HeroTournamentPageStatic: React.FC = () => {
                                     <div className={`border rounded-2xl p-3 flex items-center justify-between ${isDarkTheme ? "bg-[#1f1f1f]/50 border-white/[0.05]" : "bg-white border-slate-100 shadow-sm"}`}>
                                         <div className="flex items-center gap-3">
                                             <div className="w-10 h-10 rounded-xl flex items-center justify-center">
-                                                <img src="/assets/images/img/trophy.png" className="w-10 h-10 object-contain" alt="Leaderboard" />
+                                                <img src="/assets/images/trophy.png" className="w-10 h-10 object-contain" alt="Leaderboard" />
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className={`text-[10px] font-bold uppercase tracking-wider ${isDarkTheme ? "text-white/50" : "text-slate-400"}`}>Your Position</span>

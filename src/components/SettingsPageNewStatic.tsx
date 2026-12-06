@@ -209,7 +209,7 @@ export default function SettingsPageNewStatic() {
                 <div className="relative z-10">
                     {/* Navigation and Top Bar Icons */}
                     <div className="pt-4 px-4 flex items-center justify-center">
-                        <h1 className="font-bold text-lg tracking-wider select-none text-slate-800 text-white relative flex flex-col items-center">
+                        <h1 className="font-bold text-lg select-none text-slate-800 text-white relative flex flex-col items-center">
                             {t?.myProfile || "My Profile"}
                             <span className="w-8 h-1 bg-[#fecb13] mt-1.5 rounded-full" />
                         </h1>

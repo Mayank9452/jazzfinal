@@ -431,7 +431,7 @@ const SpinWinBanner: React.FC<{
     >
       <div className="relative">
         <img
-          src="/assets/images/img/spinbanner.jpg"
+          src="/assets/images/spinbanner.jpg"
           alt="Spin and Win"
           loading="eager"
           decoding="async"

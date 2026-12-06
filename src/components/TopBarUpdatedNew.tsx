@@ -229,10 +229,10 @@ export function TopBarUpdatedNew() {
 
                         {/* Sidenav Coins Display Box */}
                         <div className="bg-slate-50 dark:bg-transparent rounded-xl p-3 border border-slate-200 dark:border-white/10 flex items-center justify-between w-full">
-                            <div className="text-[11px] font-bold text-slate-500 dark:text-white/60 uppercase tracking-wide">Coins</div>
+                            <div className="text-base font-semibold text-slate-500 dark:text-white/60">Coins</div>
                             <div className="flex items-center gap-1.5">
-                                <img src="/assets/images/img/gold-coin.png" className="w-5 h-5 object-contain" alt="" />
-                                <span className="text-[13px] font-extrabold text-slate-800 dark:text-white leading-none">
+                                <Coins className="h-5 w-5 text-black/85 dark:text-brand-gold-200" />
+                                <span className="text-base font-semibold text-slate-800 dark:text-white leading-none">
                                     {formatCompactNumber(user_reward_coins)}
                                 </span>
                             </div>

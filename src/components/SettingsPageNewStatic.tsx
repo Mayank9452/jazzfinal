@@ -64,13 +64,6 @@ export default function SettingsPageNewStatic() {
         dispatch(fetchJazzProfileThunk());
     }, [dispatch]);
 
-    useEffect(() => {
-        if (activeProfile?.authToken) {
-            sessionStorage.setItem("authToken", activeProfile.authToken);
-            localStorage.setItem("authToken", activeProfile.authToken);
-        }
-    }, [activeProfile?.authToken]);
-
     const confirmUnsubscribe = async () => {
         try {
             await dispatch(unsubscribeUser() as any).unwrap();
@@ -101,11 +94,13 @@ export default function SettingsPageNewStatic() {
             setCurrentAvatar(localImg);
         }
 
-        if (user?.user_play_coins !== undefined && user?.user_play_coins !== null) {
-            const coinsNum = Number(String(user.user_play_coins).replace(/,/g, ""));
+        const rawRewardCoins =
+            user?.user_reward_coins ?? activeProfile?.user_reward_coins;
+        if (rawRewardCoins !== undefined && rawRewardCoins !== null) {
+            const coinsNum = Number(String(rawRewardCoins).replace(/,/g, ""));
             if (!Number.isNaN(coinsNum)) {
                 setUserCoins(coinsNum);
-                localStorage.setItem("playCoins", String(coinsNum));
+                localStorage.setItem("rewardCoins", String(coinsNum));
             }
         }
 
@@ -142,11 +137,6 @@ export default function SettingsPageNewStatic() {
                 };
             }
 
-            if (res?.authToken) {
-                sessionStorage.setItem("authToken", res.authToken);
-                localStorage.setItem("authToken", res.authToken);
-            }
-
             const rawImg = res?.user_image || imgUrlName;
             const finalImg = String(rawImg).endsWith(".png")
                 ? String(rawImg)
@@ -156,11 +146,15 @@ export default function SettingsPageNewStatic() {
             setCurrentAvatar(finalImg);
             localStorage.setItem("selectedAvatarImg", finalImg);
 
-            if (res?.user_play_coins !== undefined && res?.user_play_coins !== null) {
-                const updatedCoins = Number(String(res.user_play_coins).replace(/,/g, ""));
+            const updatedRawRewardCoins =
+                res?.user_reward_coins ??
+                res?.data?.user_reward_coins ??
+                res?.data?.userInfo?.user_reward_coins;
+            if (updatedRawRewardCoins !== undefined && updatedRawRewardCoins !== null) {
+                const updatedCoins = Number(String(updatedRawRewardCoins).replace(/,/g, ""));
                 if (!Number.isNaN(updatedCoins)) {
                     setUserCoins(updatedCoins);
-                    localStorage.setItem("playCoins", String(updatedCoins));
+                    localStorage.setItem("rewardCoins", String(updatedCoins));
                 }
             } else {
                 setUserCoins((prev) => Math.max(0, prev - cost));
@@ -468,7 +462,7 @@ export default function SettingsPageNewStatic() {
                 confirmText="Confirm Unsubscribe"
                 data={{
                     title: "Unsubscribe",
-                    description: "Do you really want to unsubscribe? You will lose access to all your play coins and leaderboard benefits.",
+                    description: "Do you really want to unsubscribe? You will lose access to all your coins and leaderboard benefits.",
                 }}
             />
             {(loading || (profileStatus === "loading" && !profileInfo)) && <WaitLoader isOverlay />}

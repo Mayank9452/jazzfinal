@@ -2,7 +2,7 @@ import { jazzFrontendAPI } from "@/config/config";
 
 // Fetch History
 export const getJazzHistory = async (offset: number = 0) => {
-  const authToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken") || "";
+  const authToken = sessionStorage.getItem("authToken") || "";
   const headers: Record<string, string> = {
     "Accept": "application/json",
     "Content-Type": "application/json",

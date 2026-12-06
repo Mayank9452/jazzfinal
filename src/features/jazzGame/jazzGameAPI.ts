@@ -6,7 +6,7 @@ export const postJazzPlayGame = async (
   type = "free_game"
 ) => {
   const encodedId = btoa(String(gameId));
-  const authToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken") || "";
+  const authToken = sessionStorage.getItem("authToken") || "";
   const headers: Record<string, string> = {
     "Accept": "application/json",
     "Content-Type": "application/json",

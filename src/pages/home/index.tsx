@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { fetchJazzHomeDataThunk, fetchJazzInstantGamesThunk } from "@/features/jazzHome/jazzHomeSlice";
 import { fetchJazzLiveTournamentThunk } from "@/features/jazzTournament/jazzTournamentSlice";
@@ -22,6 +22,7 @@ import HeroSliderTwoNewTesting2 from "./HeroSliderTwoNewTesting2";
 import JazzPremiumZone2 from "./JazzPremiumZone2";
 import HeroSliderTwoNewTesting from "./HeroSliderTwoNewTesting";
 import JazzPremiumZone from "./JazzPremiumZone";
+import JazzPremiumZoneNew from "./JazzPremiumZoneNew";
 
 /* ─── Instant Image Cache Warmer & Preloader ─────────────────────────────── */
 
@@ -378,7 +379,7 @@ const resolveSpinEligibility = (info: any) => {
   const message =
     info.status === false
       ? info.message ||
-        "Sorry, you already used Spin & Win today. Come back tomorrow to spin again."
+      "Sorry, you already used Spin & Win today. Come back tomorrow to spin again."
       : restricted;
   return { eligible, message };
 };
@@ -1165,8 +1166,10 @@ const Home = () => {
   const [waitingSpinCheck, setWaitingSpinCheck] = useState(false);
   const [showSpinUsedPopup, setShowSpinUsedPopup] = useState(false);
   const [spinUsedMessage, setSpinUsedMessage] = useState("");
+  const showNewPremiumZone = useMemo(() => Math.random() < 0.5, []);
 
-  const { spinWinInfo, infoStatus } = useAppSelector((state) => state.jazzSpinWin);
+  const { spinWinInfo, spinJSON, infoStatus, jsonStatus } = useAppSelector((state) => state.jazzSpinWin);
+  const hasInitializedWelcomeRef = useRef(false);
 
   const isEligibleForTodaySpin = useMemo(
     () => resolveSpinEligibility(spinWinInfo).eligible,
@@ -1189,15 +1192,22 @@ const Home = () => {
   };
 
   useEffect(() => {
+    if (hasInitializedWelcomeRef.current) return;
+    hasInitializedWelcomeRef.current = true;
+
     const hasShownWelcome = sessionStorage.getItem("hasShownWelcomePopups");
     if (!hasShownWelcome) {
       setShowPopupBanner(true);
-      dispatch(fetchJazzSpinWinInfoThunk());
-      dispatch(fetchJazzSpinJSONThunk());
-    } else if (infoStatus === "idle") {
+      if (!spinWinInfo && infoStatus === "idle") {
+        dispatch(fetchJazzSpinWinInfoThunk());
+      }
+      if (!spinJSON && jsonStatus === "idle") {
+        dispatch(fetchJazzSpinJSONThunk());
+      }
+    } else if (!spinWinInfo && infoStatus === "idle") {
       dispatch(fetchJazzSpinWinInfoThunk());
     }
-  }, [dispatch, infoStatus]);
+  }, [dispatch]);
 
   useEffect(() => {
     if (!waitingSpinCheck) return;
@@ -1430,7 +1440,7 @@ const Home = () => {
                           {vipCountdown.split(":").map((part, idx, arr) => (
                             <span key={idx} className="flex items-center gap-[2px]">
                               <span>{part}</span>
-                              {idx < arr.length - 1 && <span className="opacity-40 text-brand-gold-100 dark:text-brand-yellow-100">:</span>}
+                              {idx < arr.length - 1 && <span className="opacity-40">:</span>}
                             </span>
                           ))}
                         </span>
@@ -1474,11 +1484,19 @@ const Home = () => {
                   )
                 }
               />
-              <JazzPremiumZone
-                premiumZoneTournaments={premiumZoneTournaments}
-                onCountdownChange={setPremiumCountdown}
-                onTournamentClick={handleTournamentClick}
-              />
+              {showNewPremiumZone ? (
+                <JazzPremiumZoneNew
+                  premiumZoneTournaments={premiumZoneTournaments}
+                  onCountdownChange={setPremiumCountdown}
+                  onTournamentClick={handleTournamentClick}
+                />
+              ) : (
+                <JazzPremiumZone
+                  premiumZoneTournaments={premiumZoneTournaments}
+                  onCountdownChange={setPremiumCountdown}
+                  onTournamentClick={handleTournamentClick}
+                />
+              )}
             </Section>
 
             {shuffledSections.map((item) => item.element)}

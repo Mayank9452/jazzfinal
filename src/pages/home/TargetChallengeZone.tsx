@@ -40,7 +40,7 @@ const getTargetGameImage = (game: TargetGame) => {
         ) {
             return cleaned;
         }
-        return `http://jazzgplapi.gamenow.com.pk/uploads/webp/suggested_games/${cleaned}`;
+        return `http://jazzgplapi.gamenow.com.pk/uploads/3Dwebp/suggested_games/${cleaned}`;
     }
     return "/assets/images/5fruit/285-380-1.png";
 };
@@ -249,12 +249,6 @@ export const TargetChallengeZone: React.FC = () => {
         }
     }, [dispatch, targetsStatus]);
 
-    useEffect(() => {
-        if (playerTargetsData?.authToken) {
-            localStorage.setItem("authToken", playerTargetsData.authToken);
-        }
-    }, [playerTargetsData?.authToken]);
-
     const apiTargets: TargetGame[] = Array.isArray(playerTargetsData?.userTargets)
         ? playerTargetsData.userTargets
         : [];
@@ -320,7 +314,7 @@ export const TargetChallengeZone: React.FC = () => {
                         const fallbackType = String(game?.prize || "").toLowerCase().includes("topup")
                             ? "3"
                             : String(game?.prize || "").toLowerCase().includes("giftkarte") ||
-                              String(game?.prize || "").toLowerCase().includes("voucher")
+                                String(game?.prize || "").toLowerCase().includes("voucher")
                                 ? "4"
                                 : "1";
 

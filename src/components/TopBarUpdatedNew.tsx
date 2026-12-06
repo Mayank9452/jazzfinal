@@ -36,16 +36,19 @@ export function TopBarUpdatedNew() {
     const isDark = resolvedTheme === "dark";
 
     const { data: response } = useAppSelector((state) => state.jazzHome);
+    const { profileInfo } = useAppSelector((state) => state.jazzProfile);
     const { data: profileData } = useAppSelector((state) => state.profile);
 
-    const userInfo = response?.userInfo || response?.data?.userInfo;
-    const rawPlayCoins =
-        response?.userInfo?.user_play_coins ??
-        userInfo?.user_play_coins ??
-        response?.user_play_coins ??
+    const userInfo = (profileInfo as any)?.userInfo || response?.userInfo || response?.data?.userInfo;
+    const rawRewardCoins =
+        userInfo?.user_reward_coins ??
+        (profileInfo as any)?.user_reward_coins ??
+        response?.user_reward_coins ??
+        response?.data?.userInfo?.user_reward_coins ??
+        response?.data?.diamonds ??
+        profileData?.data?.userPoints ??
         0;
-    const user_play_coins = Number(String(rawPlayCoins).replace(/,/g, "")) || 0;
-    const user_reward_coins = response?.user_reward_coins ?? response?.data?.diamonds ?? profileData?.data?.userPoints ?? 0;
+    const user_reward_coins = Number(String(rawRewardCoins).replace(/,/g, "")) || 0;
     const user_phone = userInfo?.user_phone;
     const userName = localStorage.getItem("username") || userInfo?.user_name || "";
     const avatar = userInfo?.user_profile_img ? `${userInfo.user_profile_img}.png` : (localStorage.getItem("selectedAvatarImg") || "9.png");
@@ -97,28 +100,28 @@ export function TopBarUpdatedNew() {
                             <Menu className="w-5 h-5" />
                         </button>
 
-                        {/* Playcoins Chip (Left Side, Smaller Layout) */}
+                        {/* Coins Chip (Left Side, Smaller Layout) */}
                         <div
                             // onClick={handleRedeem}
-                            className={`flex flex-col items-center justify-center h-12 px-2 rounded-lg border transition-all shadow-inner cursor-pointer shrink-0 ${isDark
+                            className={`flex flex-col items-center justify-center h-12 px-4 rounded-lg border transition-all shadow-inner cursor-pointer shrink-0 ${isDark
                                 ? "border-[#dfa208]/30 dark:border-brand-gold-100/30 bg-[#ffca20]/5 dark:bg-brand-gold-100/5 hover:bg-[#ffca20]/10 dark:hover:bg-brand-gold-100/10"
                                 : "border-[#dfa208]/50 bg-white/40 hover:bg-black/15"
                                 }`}
-                            title="Playcoins"
+                            title="Coins"
                         >
-                            {/* Top Row: Coin Icon and Playcoins Text */}
+                            {/* Top Row: Coin Icon and Coins Text */}
                             <div className="flex items-center gap-1">
                                 {/* {isDark ? (
-                                    <img src="/assets/images/img/gold-coin.png" className="w-3.5 h-3.5 object-contain animate-pulse" alt="Playcoins" />
+                                    <img src="/assets/images/img/gold-coin.png" className="w-3.5 h-3.5 object-contain animate-pulse" alt="Coins" />
                                 ) : (
                                     <Coins className="h-4 w-4 text-black/85" />
                                 )} */}
                                 <Coins className="h-4 w-4 text-black/85 dark:text-brand-gold-200" />
-                                <span className={`text-xs font-semibold leading-none ${isDark ? "text-[#dfa208] dark:text-brand-gold-200" : "text-black/85"}`}>Playcoins</span>
+                                <span className={`text-xs font-semibold leading-none ${isDark ? "text-[#dfa208] dark:text-brand-gold-200" : "text-black/85"}`}>Coins</span>
                             </div>
                             {/* Bottom Row: Value */}
-                            <span className={`text-[11px] font-black leading-none mt-1 ${isDark ? "text-slate-800 dark:text-white" : "text-black"}`}>
-                                {formatCompactNumber(user_play_coins)}
+                            <span className={`text-sm font-semibold leading-none mt-1 ${isDark ? "text-slate-800 dark:text-white" : "text-black"}`}>
+                                {formatCompactNumber(user_reward_coins)}
                             </span>
                         </div>
                     </div>
@@ -224,13 +227,13 @@ export function TopBarUpdatedNew() {
                             </div>
                         </div>
 
-                        {/* Sidenav Playcoins Display Box */}
+                        {/* Sidenav Coins Display Box */}
                         <div className="bg-slate-50 dark:bg-transparent rounded-xl p-3 border border-slate-200 dark:border-white/10 flex items-center justify-between w-full">
-                            <div className="text-[11px] font-bold text-slate-500 dark:text-white/60 uppercase tracking-wide">Playcoins</div>
+                            <div className="text-[11px] font-bold text-slate-500 dark:text-white/60 uppercase tracking-wide">Coins</div>
                             <div className="flex items-center gap-1.5">
                                 <img src="/assets/images/img/gold-coin.png" className="w-5 h-5 object-contain" alt="" />
                                 <span className="text-[13px] font-extrabold text-slate-800 dark:text-white leading-none">
-                                    {formatCompactNumber(user_play_coins)}
+                                    {formatCompactNumber(user_reward_coins)}
                                 </span>
                             </div>
                         </div>
@@ -274,7 +277,7 @@ export function TopBarUpdatedNew() {
 
                             <li>
                                 <Link
-                                    to="/profile/tournamentHistory"
+                                    to="/tournament-history"
                                     onClick={() => setSidebarOpen(false)}
                                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-left text-slate-700 hover:text-slate-900 hover:bg-slate-100 dark:text-white/80 dark:hover:text-white dark:hover:bg-white/5 transition-all font-semibold text-sm"
                                 >
@@ -340,7 +343,7 @@ export function TopBarUpdatedNew() {
                 confirmText="Confirm Unsubscribe"
                 data={{
                     title: "Unsubscribe",
-                    description: "Do you really want to unsubscribe? You will lose access to all your play coins and leaderboard benefits.",
+                    description: "Do you really want to unsubscribe? You will lose access to all your coins and leaderboard benefits.",
                 }}
             />
         </>

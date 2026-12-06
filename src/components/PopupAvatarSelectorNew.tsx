@@ -257,7 +257,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
 
                                 {isInsufficientCoins && (
                                     <p className="mt-3 text-center text-xs font-semibold text-brand-gold-100">
-                                        Insufficient play coins. You need {selectedCost} coins ({userCoins} available).
+                                        Insufficient coins. You need {selectedCost} coins ({userCoins} available).
                                     </p>
                                 )}
 
@@ -326,7 +326,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
                                 <div className="w-16 h-16 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 flex items-center justify-center mb-3">
                                     <img
                                         src="/assets/images/img/gold-coin.png"
-                                        alt="Play Coins"
+                                        alt="Coins"
                                         className="w-8 h-8 object-contain"
                                     />
                                 </div>
@@ -337,7 +337,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
                                     <span className="font-bold text-[#FFCA20]">
                                         {effectiveCost}
                                     </span>{" "}
-                                    play coins will be deducted from your account.
+                                    coins will be deducted from your account.
                                 </p>
                             </div>
 

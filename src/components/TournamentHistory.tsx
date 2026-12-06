@@ -257,11 +257,6 @@ const TournamentHistory: React.FC = () => {
     if (!historyData) return;
     const data: any = historyData;
 
-    if (data?.authToken) {
-      sessionStorage.setItem("authToken", data.authToken);
-      localStorage.setItem("authToken", data.authToken);
-    }
-
     const userImg = data?.userInfo?.user_image;
     if (userImg) {
       const normalizedImg = String(userImg).endsWith(".png")
@@ -549,25 +544,19 @@ const TournamentHistory: React.FC = () => {
                       initial={{ opacity: 0, y: 15 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: Math.min(index * 0.05, 0.3) }}
-                      className={`relative w-full rounded-2xl overflow-hidden ${cardBg} ${cardBorder} p-4 ${cardTextColor} flex gap-2 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.25)]`}
+                      className={`relative w-full rounded-2xl overflow-hidden ${cardBg} ${cardBorder} p-3.5 sm:p-4 ${cardTextColor} flex items-center gap-3 transition-all duration-300 shadow-[0_8px_32px_rgba(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.25)]`}
                     >
-                      {/* Left: Standard Rounded Rectangle Game Cover */}
+                      {/* Left: Portrait 285x380 Game Cover */}
                       <div
-                        className={`relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 overflow-hidden rounded-2xl flex items-center justify-center p-1.5 transition-all duration-300 border ${LIGHT_BANNER_GRADIENTS[
+                        className={`relative w-24 aspect-[285/380] flex-shrink-0 overflow-hidden rounded-xl flex items-center justify-center transition-all duration-300 border ${LIGHT_BANNER_GRADIENTS[
                           index % LIGHT_BANNER_GRADIENTS.length
                         ]
                           }`}
                       >
-                        {/* Soft yellow ambient backdrop glow */}
-                        <div className="absolute top-[50%] left-[50%] -translate-x-[50%] -translate-y-[50%] w-[90%] aspect-square rounded-full blur-[16px] pointer-events-none z-0" />
-
                         <img
                           src={coverImage}
                           alt={titleText}
-                          className="relative z-10 w-full h-full object-cover rounded-xl transition-transform duration-500 hover:scale-105"
-                          style={{
-                            filter: "drop-shadow(0 0 6px rgba(255, 202, 32, 0.55))",
-                          }}
+                          className="relative z-10 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                           onError={(e) => {
                             const fallback =
                               LOCAL_IMAGES[index % LOCAL_IMAGES.length];

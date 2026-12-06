@@ -1,7 +1,7 @@
 import { jazzFrontendAPI, IGPL_AUTH_HEADER } from "@/config/config";
 
 const getAuthHeaders = () => {
-  const authToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken") || "";
+  const authToken = sessionStorage.getItem("authToken") || "";
   const headers: Record<string, string> = {
     "Accept": "application/json",
     "Content-Type": "application/json",

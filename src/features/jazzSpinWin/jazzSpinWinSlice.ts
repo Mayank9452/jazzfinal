@@ -13,6 +13,12 @@ export const fetchJazzSpinWinInfoThunk = createAsyncThunk(
         message: error?.message ?? "Something went wrong",
       });
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const state = getState() as any;
+      return state?.jazzSpinWin?.infoStatus !== "loading";
+    },
   }
 );
 
@@ -27,6 +33,12 @@ export const fetchJazzSpinJSONThunk = createAsyncThunk(
         message: error?.message ?? "Something went wrong",
       });
     }
+  },
+  {
+    condition: (_, { getState }) => {
+      const state = getState() as any;
+      return state?.jazzSpinWin?.jsonStatus !== "loading";
+    },
   }
 );
 

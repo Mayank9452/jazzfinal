@@ -109,9 +109,6 @@ const HeroTournamentPageStatic: React.FC = () => {
         if (liveTournament) {
             setLiveTournamentData(liveTournament);
             setJoined(parseJoinedStatus(liveTournament.joinedStatus ?? liveTournament.joined));
-            if (liveTournament.authToken) {
-                localStorage.setItem("authToken", liveTournament.authToken);
-            }
             setLoading(false);
         } else if (liveTournamentStatus === "failed") {
             setLoading(false);
@@ -238,7 +235,7 @@ const HeroTournamentPageStatic: React.FC = () => {
             liveTournamentData?.joined ??
             joined;
 
-        if (!parseJoinedStatus(rawJoinedStatus)) {
+        if (!parseJoinedStatus(rawJoinedStatus) || fromUpcoming) {
             setIsLeaderboardPopupOpen(true);
             return;
         }
@@ -351,7 +348,7 @@ const HeroTournamentPageStatic: React.FC = () => {
                     >
                         {/* 1. Complete Image Banner Header - Full Width, Native Aspect ratio */}
                         <div
-                            className={`relative w-full flex items-center justify-center  ${isDarkTheme ? "bg-[#191919] border-white/10" : "bg-[#fffbeb] border-slate-100"}`}
+                            className={`relative w-full flex items-center justify-center  ${isDarkTheme ? "border-white/10" : "bg-[#fffbeb] border-slate-100"}`}
                             style={{ background: isDarkTheme ? "" : "radial-gradient(circle, rgba(254,203,19,0.15) 0%, rgba(255,255,255,1) 70%)" }}
                         >
                             {/* Complete Image */}
@@ -475,7 +472,7 @@ const HeroTournamentPageStatic: React.FC = () => {
                                 <div className={`border rounded-2xl p-3.5 flex flex-col items-center justify-center gap-2.5 ${isDarkTheme ? "bg-[#1f1f1fd9] border-white/[0.05]" : "bg-[#f8f9fa] border-slate-200/50 shadow-sm"}`}>
                                     <div className="flex items-center gap-1 text-sm font-bold">
                                         <Clock className="w-4 h-4 text-[#dfa208]" />
-                                        <span className={isDarkTheme ? "text-white/80" : "text-slate-700"}>
+                                        <span className={`${isDarkTheme ? "text-white/80" : "text-slate-700"} ${fromUpcoming ? "animate-pulse" : ""}`}>
                                             {fromUpcoming ? "Starts In" : "Ends In"}
                                         </span>
                                     </div>

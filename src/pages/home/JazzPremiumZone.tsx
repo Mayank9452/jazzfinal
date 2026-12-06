@@ -194,14 +194,16 @@ const JazzPremiumZone: React.FC<JazzPremiumZoneProps> = ({ premiumZoneTournament
                                                 />
 
                                                 {/* Floating My Rank card */}
-                                                <div className="absolute bottom-2.5 left-2.5 z-10 p-2 px-3 rounded-[12px] bg-slate-900/60 dark:bg-black/55 border border-slate-200/10 dark:border-white/10 shadow-lg min-w-[65px] flex flex-col justify-center">
-                                                    <div className="text-[10px] text-slate-400 dark:text-white font-bold uppercase tracking-widest leading-none">
-                                                        My Rank
+                                                {Number(game?.current_rank) > 0 && (
+                                                    <div className="absolute bottom-2.5 left-2.5 z-10 p-2 px-3 rounded-[12px] bg-slate-900/60 dark:bg-black/55 border border-slate-200/10 dark:border-white/10 shadow-lg min-w-[65px] flex flex-col justify-center">
+                                                        <div className="text-[10px] text-slate-400 dark:text-white font-bold uppercase tracking-widest leading-none">
+                                                            My Rank
+                                                        </div>
+                                                        <div className="text-[10px] font-black text-brand-gold-100 dark:text-brand-yellow-100 mt-1 leading-none">
+                                                            #{game?.current_rank}
+                                                        </div>
                                                     </div>
-                                                    <div className="text-[10px] font-black text-brand-gold-100 dark:text-brand-yellow-100 mt-1 leading-none">
-                                                        #{game?.current_rank || "-"}
-                                                    </div>
-                                                </div>
+                                                )}
                                             </div>
 
                                             {/* Prize Pool & Play Button */}

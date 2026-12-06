@@ -5,9 +5,6 @@ import {
     ArrowLeft,
     Target,
     Play,
-    HelpCircle,
-    Lightbulb,
-    BookOpen,
     Trophy,
     Sparkles,
     X,
@@ -45,7 +42,7 @@ const getBannerImageUrl = (rawImage?: string | null, fallback?: string): string 
         ) {
             return cleaned;
         }
-        return `http://jazzgplapi.gamenow.com.pk/uploads/webp/640X360/${cleaned}`;
+        return `http://jazzgplapi.gamenow.com.pk/uploads/3Dwebp/character/${cleaned}`;
     }
     return fallback || "/assets/images/knideNinja-portrait.png";
 };
@@ -120,9 +117,6 @@ const TargetInfoPage: React.FC = () => {
     }, [stateData?.game_id, dispatch]);
 
     useEffect(() => {
-        if (targetInfoData?.authToken) {
-            localStorage.setItem("authToken", targetInfoData.authToken);
-        }
         if (targetInfoStatus === "success" || targetInfoStatus === "failed") {
             setLoading(false);
         }
@@ -194,9 +188,6 @@ const TargetInfoPage: React.FC = () => {
                 playJazzGameThunk({ gameId: resolvedGameId, type: "target" })
             ).unwrap();
             const data = playRes?.data || playRes || {};
-            if (data?.authToken) {
-                localStorage.setItem("authToken", data.authToken);
-            }
 
             const scoreTime =
                 playRes?.saveScoreTime ?? data?.saveScoreTime ?? "";
@@ -301,15 +292,16 @@ const TargetInfoPage: React.FC = () => {
                         transition={{ duration: 0.4 }}
                         className="w-full flex flex-col relative z-10 pb-8"
                     >
-                        {/* 1. Banner Image Header */}
+                        {/* 1. Complete Image Banner Header - Full Width, Native Aspect ratio */}
                         <div
-                            className={`relative w-full aspect-[16/10] flex items-center justify-center overflow-hidden ${isDarkTheme ? "bg-[#191919]" : "bg-[#fffbeb]"
-                                }`}
+                            className={`relative w-full flex items-center justify-center ${isDarkTheme ? "border-white/10" : "bg-[#fffbeb] border-slate-100"}`}
+                            style={{ background: isDarkTheme ? "" : "radial-gradient(circle, rgba(254,203,19,0.15) 0%, rgba(255,255,255,1) 70%)" }}
                         >
+                            {/* Complete Image */}
                             <img
                                 src={bannerImage}
                                 alt={gameTitle}
-                                className="w-full h-full object-cover"
+                                className="object-cover"
                                 onError={(e) => {
                                     if (
                                         stateData?.bannerImage &&
@@ -322,10 +314,9 @@ const TargetInfoPage: React.FC = () => {
                                     }
                                 }}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-black/30 pointer-events-none" />
 
-                            {/* Top Strip Controls */}
-                            <div className="absolute inset-x-0 top-0 p-3 pr-2 flex items-center justify-between z-20 w-full">
+                            {/* Floating control buttons */}
+                            <div className="absolute inset-x-0 top-0 p-3 pr-1 flex items-center justify-between z-20 w-full">
                                 <button
                                     onClick={() => navigate(-1)}
                                     className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-md active:scale-95 transition-all pointer-events-auto cursor-pointer shrink-0 ${isDarkTheme
@@ -339,11 +330,11 @@ const TargetInfoPage: React.FC = () => {
 
                                 <div
                                     onClick={() => navigate("/settingsStatic")}
-                                    className="w-14 h-14 -my-1 flex-shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-all hover:scale-105"
+                                    className="w-16 h-16 -my-2 flex-shrink-0 flex items-center justify-center cursor-pointer active:scale-95 transition-all hover:scale-105"
                                 >
                                     <img
                                         src={`/assets/users/${avatar}`}
-                                        className="w-full h-full object-cover rounded-full"
+                                        className="w-full h-full object-cover"
                                         alt="Avatar"
                                         onError={(e) => {
                                             (e.target as HTMLImageElement).src = "/assets/users/9.png";
@@ -353,20 +344,20 @@ const TargetInfoPage: React.FC = () => {
                             </div>
                         </div>
 
-                        {/* Overlapping Glassmorphic Detail Card */}
-                        <div className="px-2 -mt-10 relative z-20 space-y-5">
+                        {/* Glassmorphic Content overlapping the bottom of the image header container */}
+                        <div className="px-2 -mt-[40%] relative z-20 space-y-5">
                             <div
                                 className={`rounded-3xl border shadow-xl p-5 space-y-5 relative ${isDarkTheme
                                     ? "bg-[#252525]/40 border-white/[0.08] text-white"
                                     : "bg-[#ebebebcc] border-slate-100 text-slate-800"
                                     }`}
                             >
-                                {/* Floating Play Button */}
+                                {/* Play Button floating on top right, overlapping bottom of image banner header */}
                                 <motion.button
                                     disabled={launchingGame}
                                     onClick={handlePlayTargetGame}
-                                    className="absolute -top-6 right-6 h-11 px-5 rounded-full bg-gradient-to-r from-[#ffca20] to-[#dfa208] text-[#191919] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 z-30 border-2 border-white font-bold text-base shadow-lg cursor-pointer disabled:opacity-70"
-                                    animate={{ scale: [0.97, 1.04, 0.97] }}
+                                    className={`absolute -top-6 right-6 h-10 px-5 rounded-full bg-gradient-to-r from-[#ffca20] to-[#dfa208] text-[#191919] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-1.5 z-30 border-2 border-white font-bold text-base shadow-md ${launchingGame ? "opacity-70 pointer-events-none cursor-not-allowed" : "cursor-pointer"}`}
+                                    animate={{ scale: [0.95, 1.05, 0.95] }}
                                     transition={{
                                         duration: 1.6,
                                         repeat: Infinity,
@@ -377,91 +368,75 @@ const TargetInfoPage: React.FC = () => {
                                     <span>Play</span>
                                 </motion.button>
 
-                                {/* Game Title & Category */}
-                                {/* <div className="pt-1 text-start">
-                                    {categoryName && (
-                                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-widest bg-[#FFCA20]/15 text-[#dfa208] dark:text-[#FFCA20] border border-[#FFCA20]/30 mb-1.5">
-                                            {categoryName}
-                                        </span>
-                                    )}
-                                    <h1 className="text-xl font-black tracking-tight leading-tight">
-                                        {gameTitle}
-                                    </h1>
-                                </div> */}
-
-                                {/* Target Score & Win Up To Grid */}
+                                {/* Stats Grid row (Target Score, Win up to) */}
                                 <div
-                                    className={`grid grid-cols-2 gap-2 rounded-2xl p-2 text-center border ${isDarkTheme
+                                    className={`grid grid-cols-2 items-stretch gap-1 rounded-2xl p-2 text-center border ${isDarkTheme
                                         ? "bg-[#1f1f1fd9] border-white/[0.05]"
-                                        : "bg-[#f8f9fa] border-slate-200/60 shadow-sm"
+                                        : "bg-[#f8f9fa] border-slate-200/50 shadow-sm"
                                         }`}
                                 >
-                                    {/* Target Score */}
-                                    <div className="flex flex-col items-center justify-center">
-                                        <div className="w-10 h-10 rounded-xl bg-[#FFCA20]/15 border border-[#FFCA20]/30 flex items-center justify-center mb-1.5">
-                                            <Target className="w-5 h-5 text-[#dfa208] dark:text-[#ffca20]" />
+                                    {/* Target Score Column */}
+                                    <div className="flex flex-col items-center justify-between h-full min-w-0 px-1 py-1">
+                                        <div className="flex-1 flex flex-col items-center justify-center w-full min-w-0">
+                                            <div className="h-7 flex items-center justify-center shrink-0">
+                                                <Target className="w-5 h-5 text-[#dfa208]" />
+                                            </div>
+                                            <span className={`text-sm font-medium shrink-0 whitespace-nowrap ${isDarkTheme ? "text-white/50" : "text-slate-500"}`}>
+                                                Target Score
+                                            </span>
                                         </div>
-                                        <span
-                                            className={`text-base font-bold ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
-                                                }`}
-                                        >
+                                        <span className={`text-sm sm:text-sm mt-1 font-bold leading-tight break-words w-full ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"}`}>
                                             {formattedTargetScore}
-                                        </span>
-                                        <span
-                                            className={`text-sm font-semibold mt-0.5 ${isDarkTheme ? "text-white/55" : "text-slate-500"
-                                                }`}
-                                        >
-                                            Target Score
                                         </span>
                                     </div>
 
-                                    {/* Win Up To */}
-                                    <div
-                                        className={`flex flex-col items-center justify-center border-l ${isDarkTheme ? "border-white/10" : "border-slate-200/80"
-                                            }`}
-                                    >
-                                        <div className="w-10 h-10 rounded-xl bg-[#FFCA20]/15 border border-[#FFCA20]/30 flex items-center justify-center mb-1.5">
-                                            <RewardIcon
-                                                kind={rewardInfo.kind}
-                                                className="w-5 h-5 text-[#dfa208] dark:text-[#ffca20]"
-                                            />
+                                    {/* Win Up To Column */}
+                                    <div className="flex flex-col items-center justify-between h-full min-w-0 px-1 py-1">
+                                        <div className="flex-1 flex flex-col items-center justify-center w-full min-w-0">
+                                            <div className="h-7 flex items-center justify-center shrink-0">
+                                                <RewardIcon
+                                                    kind={rewardInfo.kind}
+                                                    className="w-5 h-5 text-[#dfa208]"
+                                                />
+                                            </div>
+                                            <span className={`text-sm font-medium shrink-0 whitespace-nowrap ${isDarkTheme ? "text-white/50" : "text-slate-500"}`}>
+                                                Win up to
+                                            </span>
                                         </div>
-                                        <span
-                                            className={`text-base font-bold ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
-                                                }`}
-                                        >
+                                        <span className={`text-sm sm:text-sm mt-1 font-bold leading-tight break-words w-full ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"}`}>
                                             {rewardInfo.label}
-                                        </span>
-                                        <span
-                                            className={`text-sm font-semibold mt-0.5 ${isDarkTheme ? "text-white/55" : "text-slate-500"
-                                                }`}
-                                        >
-                                            Win up to
                                         </span>
                                     </div>
                                 </div>
 
                                 {/* Target Achieved Status Badge (if achieved) */}
-                                {targetAchieved === 1 && (
-                                    <div className="rounded-2xl p-3 bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-2.5 text-emerald-400 text-xs font-bold">
+                                {/* {targetAchieved === 1 && (
+                                    <div
+                                        className={`rounded-2xl p-3 bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-2.5 text-xs font-bold ${isDarkTheme ? "text-emerald-400" : "text-emerald-700"
+                                            }`}
+                                    >
                                         <Trophy className="w-4 h-4 shrink-0" />
                                         <span>
                                             Target already achieved! Come back tomorrow to win more.
                                         </span>
                                     </div>
-                                )}
+                                )} */}
 
-                                {/* How to Play? */}
-                                <div className="space-y-1.5 text-start">
+                                {/* How to Play */}
+                                <div className="space-y-1.5">
                                     <h3
-                                        className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
+                                        className={`text-xs font-bold uppercase tracking-wider ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
                                             }`}
                                     >
-                                        <BookOpen className="w-3.5 h-3.5" />
-                                        How to Play?
+                                        How to Play
                                     </h3>
-                                    <div className={`text-xs leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/70" : "bg-white border-slate-100 text-slate-600 shadow-sm"}`}>
-                                        <div className="">
+                                    <div
+                                        className={`text-xs leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme
+                                            ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/70"
+                                            : "bg-white border-slate-100 text-slate-600 shadow-sm"
+                                            }`}
+                                    >
+                                        <div>
                                             <p className={isDarkTheme ? "text-white/70 text-sm" : "text-slate-600 text-xs"}>
                                                 {gameDescription || "Play the game and reach the target score to win exciting rewards!"}
                                             </p>
@@ -471,39 +446,48 @@ const TargetInfoPage: React.FC = () => {
 
                                 {/* Help */}
                                 {gameHelp && (
-                                    <div className="space-y-1.5 text-start">
+                                    <div className="space-y-1.5">
                                         <h3
-                                            className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
+                                            className={`text-xs font-bold uppercase tracking-wider ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
                                                 }`}
                                         >
-                                            <HelpCircle className="w-3.5 h-3.5" />
                                             Help
                                         </h3>
-                                        <div className={`text-xs leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/70" : "bg-white border-slate-100 text-slate-600 shadow-sm"}`}>
-                                            <p className={isDarkTheme ? "text-white/70 text-sm" : "text-slate-600 text-xs"}>
-                                                {gameHelp}
-                                            </p>
+                                        <div
+                                            className={`text-xs leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme
+                                                ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/70"
+                                                : "bg-white border-slate-100 text-slate-600 shadow-sm"
+                                                }`}
+                                        >
+                                            <div>
+                                                <p className={isDarkTheme ? "text-white/70 text-sm" : "text-slate-600 text-xs"}>
+                                                    {gameHelp}
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
                                 )}
 
                                 {/* Tips */}
                                 {gameTip && (
-                                    <div className="space-y-1.5 text-start">
+                                    <div className="space-y-1.5">
                                         <h3
-                                            className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
+                                            className={`text-xs font-bold uppercase tracking-wider ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"
                                                 }`}
                                         >
-                                            <Lightbulb className="w-3.5 h-3.5" />
                                             Tips
                                         </h3>
                                         <div
-                                            className={`text-xs sm:text-sm leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme
-                                                ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/75"
-                                                : "bg-slate-50 border-slate-100 text-slate-600 shadow-sm"
+                                            className={`text-xs leading-relaxed font-medium border rounded-2xl p-3.5 ${isDarkTheme
+                                                ? "bg-[#1f1f1f]/50 border-white/[0.05] text-white/70"
+                                                : "bg-white border-slate-100 text-slate-600 shadow-sm"
                                                 }`}
                                         >
-                                            {gameTip}
+                                            <div>
+                                                <p className={isDarkTheme ? "text-white/70 text-sm" : "text-slate-600 text-xs"}>
+                                                    {gameTip}
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
                                 )}
@@ -569,7 +553,7 @@ const TargetInfoPage: React.FC = () => {
                             <div className="w-16 h-16 mx-auto mb-3 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 flex items-center justify-center">
                                 <Trophy className="w-8 h-8 text-[#FFCA20]" />
                             </div>
-                            <h3 className="text-xl font-black text-[#FFCA20] mb-2">
+                            <h3 className="text-lg font-bold text-[#FFCA20] tracking-wider mb-2">
                                 {targetGameId && String(targetGameId) === String(resolvedGameId)
                                     ? "Game Target Achieved!"
                                     : "Daily Target Achieved!"}
@@ -581,7 +565,7 @@ const TargetInfoPage: React.FC = () => {
                             </p>
                             <button
                                 onClick={() => setShowAlreadyAchievedModal(false)}
-                                className="mt-5 w-full py-3 rounded-2xl bg-brand-gradient text-brand-black-100 font-black text-sm border-2 border-white cursor-pointer active:scale-95"
+                                className="mt-5 w-full py-3 rounded-2xl bg-brand-gradient text-brand-black-100 font-bold text-base border-2 border-white cursor-pointer active:scale-95"
                             >
                                 Got It
                             </button>
@@ -619,10 +603,10 @@ const TargetInfoPage: React.FC = () => {
                                     <div className="w-20 h-20 rounded-full bg-[#FFCA20]/15 border-2 border-[#FFCA20]/60 flex items-center justify-center mb-3">
                                         <Trophy className="w-10 h-10 text-[#FFCA20]" />
                                     </div>
-                                    <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
+                                    {/* <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-sm font-bold tracking-widest mb-2">
                                         <Sparkles className="w-3.5 h-3.5" />
                                         Task Challenge Completed!
-                                    </div>
+                                    </div> */}
                                     <h3 className="text-xl font-black text-white mb-2">
                                         Great Job!
                                     </h3>
@@ -667,7 +651,7 @@ const TargetInfoPage: React.FC = () => {
                                     </h3>
                                     <p className="text-sm text-white/80 leading-relaxed">
                                         You scored{" "}
-                                        <span className="font-bold text-white">
+                                        <span className="font-bold text-[#FFCA20]">
                                             {Number(exitModalData?.current_score || 0).toLocaleString()}
                                         </span>
                                         . Keep going to reach Target Score{" "}

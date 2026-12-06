@@ -74,10 +74,10 @@ const App: React.FC = () => {
     const jazzData = jazzHome?.data;
 
     if (jazzHome.status === "success" && jazzData) {
-      const token = jazzData?.authToken || "";
-      if (token) {
+      const existingToken = sessionStorage.getItem("authToken");
+      const token = existingToken || jazzData?.authToken || "";
+      if (!existingToken && token) {
         sessionStorage.setItem("authToken", token);
-        localStorage.setItem("authToken", token);
       }
 
       localStorage.setItem("playCoins", jazzData?.userInfo?.user_play_coins || "");

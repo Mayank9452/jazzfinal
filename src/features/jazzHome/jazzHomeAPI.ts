@@ -49,7 +49,6 @@ export const postJazzTestUser = async (testIdParam?: number | string) => {
 
   if (token) {
     sessionStorage.setItem("authToken", token);
-    localStorage.setItem("authToken", token);
   }
 
   if (returnedUserId) {
@@ -67,11 +66,7 @@ export const postJazzTestUser = async (testIdParam?: number | string) => {
 
 // Fetch homepage data via SiteAPI_V1/index_api using Bearer token from sessionStorage
 export const getJazzIndexApi = async (token?: string) => {
-  const authToken =
-    token ||
-    sessionStorage.getItem("authToken") ||
-    localStorage.getItem("authToken") ||
-    "";
+  const authToken = token || sessionStorage.getItem("authToken") || "";
 
   const headers: Record<string, string> = {
     "Accept": "application/json",
@@ -90,9 +85,8 @@ export const getJazzIndexApi = async (token?: string) => {
   }
 
   const json = await res.json();
-  if (json?.data?.authToken) {
+  if (!sessionStorage.getItem("authToken") && json?.data?.authToken) {
     sessionStorage.setItem("authToken", json.data.authToken);
-    localStorage.setItem("authToken", json.data.authToken);
   }
   return json;
 };
@@ -188,7 +182,7 @@ export const getJazzInstantGames = async () => {
 
 // Fetch trending/random games
 export const getJazzRandomGames = async () => {
-  const authToken = sessionStorage.getItem("authToken") || localStorage.getItem("authToken") || "";
+  const authToken = sessionStorage.getItem("authToken") || "";
   const headers: Record<string, string> = {
     "Accept": "application/json",
   };

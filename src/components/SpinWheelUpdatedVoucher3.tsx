@@ -243,7 +243,7 @@ function SpinWheelUpdatedVoucher3({ }) {
         setResult(null);
         setStatus("idle");
 
-        fetchData();
+        fetchData(true);
 
         // reset for next spin
         setTimeout(() => {
@@ -251,22 +251,24 @@ function SpinWheelUpdatedVoucher3({ }) {
         }, 500);
     };
 
-    const fetchData = async () => {
+    const fetchData = async (forceRefreshInfo = false) => {
+        const needsJson = !spinWinData && jsonStatus !== "loading";
+        const needsInfo = forceRefreshInfo || (!spinCheck && infoStatus !== "loading");
+        if (!needsJson && !needsInfo) {
+            setIsWheelReady(true);
+            setLoading(false);
+            return;
+        }
+
         setLoading(true);
         setIsWheelReady(false); // block SPIN during fetch
         try {
-            const jsonAction = await dispatch(fetchJazzSpinJSONThunk());
-            const jsonPayload: any = jsonAction?.payload;
-            const jsonToken = jsonPayload?.authToken || jsonPayload?.data?.authToken;
-            if (jsonToken) {
-                localStorage.setItem("authToken", jsonToken);
+            if (needsJson) {
+                await dispatch(fetchJazzSpinJSONThunk());
             }
 
-            const infoAction = await dispatch(fetchJazzSpinWinInfoThunk());
-            const infoPayload: any = infoAction?.payload;
-            const infoToken = infoPayload?.data?.authToken || infoPayload?.authToken;
-            if (infoToken) {
-                localStorage.setItem("authToken", infoToken);
+            if (needsInfo) {
+                await dispatch(fetchJazzSpinWinInfoThunk());
             }
 
             setIsWheelReady(true);
@@ -280,7 +282,7 @@ function SpinWheelUpdatedVoucher3({ }) {
     usePreloadGifs(gifSources);
 
     useEffect(() => {
-        fetchData();
+        fetchData(false);
         setPlaycoin(localStorage.getItem("playCoins"));
     }, []);
 
@@ -307,7 +309,7 @@ function SpinWheelUpdatedVoucher3({ }) {
         setResult(null);
         setStatus("idle");
         setRotation(0);
-        fetchData();
+        fetchData(true);
     };
 
     const spinWheel = async () => {
@@ -357,9 +359,6 @@ function SpinWheelUpdatedVoucher3({ }) {
                 try {
                     const actionRes: any = await dispatch(processJazzSpinWinThunk(rawId)).unwrap();
                     backendResult = actionRes?.data || actionRes;
-                    if (backendResult?.authToken) {
-                        localStorage.setItem("authToken", backendResult.authToken);
-                    }
                 } catch (err) {
                     console.error("Failed to process spin result:", err);
                 }

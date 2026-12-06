@@ -57,7 +57,7 @@ const getLoseSound = () => {
 
 export const PopupSpinWheel: React.FC<PopupSpinWheelProps> = ({ isShow, onClose }) => {
     const dispatch = useAppDispatch();
-    const { spinWinInfo, spinJSON } = useAppSelector((state) => state.jazzSpinWin);
+    const { spinWinInfo, spinJSON, infoStatus, jsonStatus } = useAppSelector((state) => state.jazzSpinWin);
 
     const [result, setResult] = useState<any | null>(null);
     const [rotation, setRotation] = useState(0);
@@ -75,18 +75,18 @@ export const PopupSpinWheel: React.FC<PopupSpinWheelProps> = ({ isShow, onClose 
     const isRestricted = spinWinInfo?.status === false || Boolean(restrictedMessage);
 
     const fetchPopupSpinData = async () => {
+        if (spinJSON && spinWinInfo) {
+            setIsWheelReady(true);
+            return;
+        }
         setIsWheelReady(false);
         try {
-            const jsonAction: any = await dispatch(fetchJazzSpinJSONThunk());
-            const jsonToken = jsonAction?.payload?.authToken || jsonAction?.payload?.data?.authToken;
-            if (jsonToken) {
-                localStorage.setItem("authToken", jsonToken);
+            if (!spinJSON && jsonStatus !== "loading") {
+                await dispatch(fetchJazzSpinJSONThunk());
             }
 
-            const infoAction: any = await dispatch(fetchJazzSpinWinInfoThunk());
-            const infoToken = infoAction?.payload?.data?.authToken || infoAction?.payload?.authToken;
-            if (infoToken) {
-                localStorage.setItem("authToken", infoToken);
+            if (!spinWinInfo && infoStatus !== "loading") {
+                await dispatch(fetchJazzSpinWinInfoThunk());
             }
 
             setIsWheelReady(true);
@@ -171,9 +171,6 @@ export const PopupSpinWheel: React.FC<PopupSpinWheelProps> = ({ isShow, onClose 
                 try {
                     const actionRes: any = await dispatch(processJazzSpinWinThunk(rawId)).unwrap();
                     backendResult = actionRes?.data || actionRes;
-                    if (backendResult?.authToken) {
-                        localStorage.setItem("authToken", backendResult.authToken);
-                    }
                 } catch (err) {
                     console.error("Failed to process spin result:", err);
                 }

@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { fetchJazzTournamentLeaderboardThunk } from "@/features/jazzTournament/jazzTournamentSlice";
 import { BottomNavBar } from "./BottomNavBar";
 import { BottomNavBarNew } from "./BottomNavBarNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 // --- Player Interface ---
 interface Player {
@@ -86,6 +87,10 @@ export const LeaderboardJazzStatic: React.FC = () => {
   const { leaderboard, leaderboardStatus, liveTournament } = useAppSelector(
     (state) => state.jazzTournament
   );
+  const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+  const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
+  const profileUser = (profileInfo as any)?.userInfo || (jazzHomeData as any)?.userInfo;
+  const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
   const stateData = location.state as {
     tournament_id?: any;
@@ -120,7 +125,7 @@ export const LeaderboardJazzStatic: React.FC = () => {
     }
   }, [tournament_id, leaderboard, leaderboardStatus, dispatch]);
 
-  const currentUserId = localStorage.getItem("userId") || "1";
+  const currentUserId = profileUser?.user_id || sessionStorage.getItem("userId") || "1";
 
   // Parse player list from leaderboard API or liveTournament fallback
   const rawPlayersList: any[] =
@@ -176,9 +181,9 @@ export const LeaderboardJazzStatic: React.FC = () => {
     topPlayers.find((p) => p.rank === 1) ||
     topPlayers[0] || {
       rank: 1,
-      msisdn: maskPhone(localStorage.getItem("userPhone") || "You"),
+      msisdn: maskPhone(profileUser?.user_phone || "You"),
       score: myScore,
-      avatarUrl: `/assets/users/${localStorage.getItem("selectedAvatarImg") || "1.png"}`,
+      avatarUrl: `/assets/users/${avatar}`,
       isCurrentUser: true,
     };
 
@@ -243,7 +248,7 @@ export const LeaderboardJazzStatic: React.FC = () => {
                 onClick={() => navigate("/settingsStatic")}
               >
                 <img
-                  src={`/assets/users/${localStorage.getItem("selectedAvatarImg") || "9.png"}`}
+                  src={`/assets/users/${avatar}`}
                   alt="User Avatar"
                   className="w-full h-full object-cover"
                   onError={(e) => {

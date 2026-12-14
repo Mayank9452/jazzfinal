@@ -25,12 +25,15 @@ import { BottomNavBar } from "./BottomNavBar";
 import LeaderboardJoinPopup from "./LeaderboardJoinPopup";
 import { BottomNavBarNew } from "./BottomNavBarNew";
 import { getRewardDisplayInfo, getTournamentPrizePoolInfo, RewardIcon } from "@/utils/rewardUtils";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 const HeroTournamentPageStatic: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
     const { theme } = useTheme();
-    const avatar = useAppSelector((state) => state.auth.user?.profile_image) || localStorage.getItem("selectedAvatarImg") || "9.png";
+    const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+    const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
+    const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
     const [isDarkTheme, setIsDarkTheme] = useState(true);
 
@@ -86,14 +89,15 @@ const HeroTournamentPageStatic: React.FC = () => {
     const handleShowModal = () => setShowModal(true);
     const handleCloseModal = () => setShowModal(false);
 
-    // Fetch and Sync Live Tournament Data with Redux
+    // Fetch and Sync Live Tournament Data with Redux (always refreshes on mount unless already loading)
     useEffect(() => {
-        if (tournament_id) {
-            const currentLiveId = liveTournament?.tournamentInfo?.tournament_id || liveTournament?.tournament_id;
-            if (!liveTournament || String(currentLiveId) !== String(tournament_id)) {
-                setLoading(true);
-                dispatch(fetchJazzLiveTournamentThunk(tournament_id));
-            }
+        if (!tournament_id) return;
+        const currentLiveId = liveTournament?.tournamentInfo?.tournament_id || liveTournament?.tournament_id;
+        if (!liveTournament || String(currentLiveId) !== String(tournament_id)) {
+            setLoading(true);
+        }
+        if (liveTournamentStatus !== "loading") {
+            dispatch(fetchJazzLiveTournamentThunk(tournament_id));
         }
     }, [tournament_id, dispatch]);
 
@@ -106,14 +110,15 @@ const HeroTournamentPageStatic: React.FC = () => {
     };
 
     useEffect(() => {
-        if (liveTournament) {
+        const currentLiveId = liveTournament?.tournamentInfo?.tournament_id || liveTournament?.tournament_id;
+        if (liveTournament && (!tournament_id || String(currentLiveId) === String(tournament_id))) {
             setLiveTournamentData(liveTournament);
             setJoined(parseJoinedStatus(liveTournament.joinedStatus ?? liveTournament.joined));
             setLoading(false);
         } else if (liveTournamentStatus === "failed") {
             setLoading(false);
         }
-    }, [liveTournament, liveTournamentStatus]);
+    }, [liveTournament, liveTournamentStatus, tournament_id]);
 
     // Countdown Timer Hook
     useEffect(() => {
@@ -186,7 +191,9 @@ const HeroTournamentPageStatic: React.FC = () => {
             const playerProfileId =
                 playData?.player_profile_id ||
                 liveTournamentData?.userInfo?.user_id ||
-                localStorage.getItem("userId") ||
+                (profileInfo as any)?.userInfo?.user_id ||
+                (jazzHomeData as any)?.userInfo?.user_id ||
+                sessionStorage.getItem("userId") ||
                 "static-player-123";
 
             const gameId =
@@ -432,7 +439,7 @@ const HeroTournamentPageStatic: React.FC = () => {
                                             <div className="h-7 flex items-center justify-center mb-1 shrink-0">
                                                 <RewardIcon kind={prizePoolReward.kind} className="w-5 h-5 text-[#dfa208]" />
                                             </div>
-                                            <span className={`text-xs sm:text-sm font-bold leading-tight break-words w-full ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"}`}>
+                                            <span className={`text-sm font-bold leading-tight break-words w-full ${isDarkTheme ? "text-[#ffca20]" : "text-[#dfa208]"}`}>
                                                 {prizePoolReward.label}
                                             </span>
                                         </div>

@@ -24,6 +24,7 @@ import LowBalancePopup from "./LowBalancePopup";
 import GameViewerNew from "./GameViewerNew";
 import WaitLoader from "./GameLoader";
 import { BottomNavBarNew } from "./BottomNavBarNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 // ─── Play Store UI Constants (Locked to Brand Color Palette) ─────────────────
 
@@ -211,6 +212,80 @@ function PlayStoreHeroCardV2({ game, rank = 1, onPlay }: { game: any; rank?: num
     );
 }
 
+function PlayStoreHeroCardV3({ game, rank = 1, onPlay }: { game: any; rank?: number; onPlay: () => void }) {
+    const { resolvedTheme } = useTheme();
+    const isDark = resolvedTheme === "dark";
+
+    // Directly display what comes from API (game_image_url)
+    const imageUrl = `http://jazzgplapi.gamenow.com.pk/uploads/3Dwebp/character/${game.game_image}`
+
+    return (
+        <div
+            onClick={onPlay}
+            className="relative w-full cursor-pointer group transition-all active:scale-[0.98] duration-200 select-none flex items-center justify-end pl-12"
+        // style={{ aspectRatio: "314 / 226" }}
+        >
+            {/* Giant Rank Number (Layered BEHIND the banner image with z-0) */}
+            <div className="absolute -left-[0.4rem] bottom-[0px] sm:bottom-[-15px] z-0 pointer-events-none select-none">
+                <span
+                    className="text-[130px] sm:text-[145px] font-black leading-none tracking-tighter font-sans select-none"
+                    style={{
+                        WebkitTextStroke: isDark ? "3px rgba(255, 255, 255, 0.95)" : "3px rgba(20, 20, 20, 0.9)",
+                        color: "transparent"
+                    }}
+                >
+                    {rank}
+                </span>
+            </div>
+
+            <div className="relative z-10 w-[100%] h-full rounded-xl overflow-hidden">
+                <img
+                    src={imageUrl}
+                    alt={game?.game_name}
+                    className="w-full h-full object-center group-hover:scale-105 transition-transform duration-700"
+                />
+            </div>
+        </div>
+    );
+}
+
+function PlayStoreHeroCardV4({ game, rank = 1, onPlay }: { game: any; rank?: number; onPlay: () => void }) {
+    const { resolvedTheme } = useTheme();
+    const isDark = resolvedTheme === "dark";
+
+    // Directly display what comes from API (game_image_url)
+    const imageUrl = `http://jazzgplapi.gamenow.com.pk/uploads/3Dwebp/suggested_games/${game.game_image}`
+
+    return (
+        <div
+            onClick={onPlay}
+            className="relative w-full cursor-pointer group transition-all active:scale-[0.98] duration-200 select-none flex items-center justify-end pl-12"
+        // style={{ aspectRatio: "314 / 226" }}
+        >
+            {/* Giant Rank Number (Layered BEHIND the banner image with z-0) */}
+            <div className="absolute -left-[0.4rem] bottom-[0px] sm:bottom-[-15px] z-0 pointer-events-none select-none">
+                <span
+                    className="text-[130px] sm:text-[145px] font-black leading-none tracking-tighter font-sans select-none"
+                    style={{
+                        WebkitTextStroke: isDark ? "3px rgba(255, 255, 255, 0.95)" : "3px rgba(20, 20, 20, 0.9)",
+                        color: "transparent"
+                    }}
+                >
+                    {rank}
+                </span>
+            </div>
+
+            <div className="relative z-10 w-[100%] h-full rounded-xl overflow-hidden">
+                <img
+                    src={imageUrl}
+                    alt={game?.game_name}
+                    className="w-full h-full object-center group-hover:scale-105 transition-transform duration-700"
+                />
+            </div>
+        </div>
+    );
+}
+
 function PlayStoreHero({ game, onPlay }: { game: any; onPlay: () => void }) {
     const rating = getMockRating(game?.game_id || 1);
     return (
@@ -353,14 +428,15 @@ export default function GamesPageNewTesting() {
     const { resolvedTheme } = useTheme();
     const isDark = resolvedTheme === "dark";
     const { data: jazzHomeData } = useAppSelector((state) => (state as any).jazzHome || {});
-    const userInfo = (jazzHomeData as any)?.userInfo;
+    const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+    const userInfo = (profileInfo as any)?.userInfo || (jazzHomeData as any)?.userInfo;
     const dValidTill = (jazzHomeData as any)?.dValidTill;
     const subUIState = useMemo(
         () => getSubscriptionUIState(userInfo, dValidTill),
         [userInfo, dValidTill]
     );
 
-    const avatar = userInfo?.user_image || (localStorage.getItem("selectedAvatarImg") || "9.png");
+    const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
     const [categories, setCategories] = useState<any[]>([]);
     const [randomGamesData, setRandomGamesData] = useState<any | null>(null);
@@ -560,7 +636,7 @@ export default function GamesPageNewTesting() {
                         data?.player_profile_id ||
                         userInfo?.user_skillpod_player_id ||
                         userInfo?.user_id ||
-                        localStorage.getItem("userId") ||
+                        sessionStorage.getItem("userId") ||
                         "test-player";
 
                     const gameboostId =
@@ -646,6 +722,45 @@ export default function GamesPageNewTesting() {
                             className="space-y-4 pb-6 text-start"
                         >
                             {/* 1. Top Trending Section */}
+                            {/* {trendingGames.length > 0 && (
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between px-4 mt-2 mb-1">
+                                        <div className="flex items-center gap-3">
+                                            <span className="flex items-center justify-center p-2 rounded-xl bg-black/70 dark:bg-[#FFCA20]/10 text-[#FFCA20] border border-[#FFCA20]/30 shadow-[0_0_15px_rgba(255,202,32,0.25)]">
+                                                <TrendingUp className="w-4 h-4 fill-current shrink-0 animate-pulse" />
+                                            </span>
+                                            <div className="flex flex-col text-start">
+                                                <h2 className="text-base font-bold italic pr-2 inline-block bg-gradient-to-r from-[#2B2B2B] to-[#191919] dark:from-[#FFCA20] dark:via-[#E6B53A] dark:to-[#DFA208] bg-clip-text text-transparent drop-shadow-[0_1.5px_2px_rgba(0,0,0,0.15)]">
+                                                    Top Trending
+                                                </h2>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div className="pl-2 pr-2 overflow-visible">
+                                        <Swiper
+                                            loop={trendingGames.length > 2}
+                                            slidesPerView={1.9}
+                                            centeredSlides={false}
+                                            spaceBetween={18}
+                                            autoplay={{ delay: 3000, disableOnInteraction: false }}
+                                            modules={[Autoplay]}
+                                            className="overflow-visible"
+                                        >
+                                            {trendingGames.map((game: any, i: number) => (
+                                                <SwiperSlide key={`v2_${game.game_id || game.report_game_id || i}`} className="overflow-visible">
+                                                    <PlayStoreHeroCardV2
+                                                        game={game}
+                                                        rank={i + 1}
+                                                        onPlay={() => handleGameLaunch(game)}
+                                                    />
+                                                </SwiperSlide>
+                                            ))}
+                                        </Swiper>
+                                    </div>
+                                </div>
+                            )} */}
+
+
                             {trendingGames.length > 0 && (
                                 <div className="space-y-2">
                                     <div className="flex items-center justify-between px-4 mt-2 mb-1">
@@ -675,7 +790,7 @@ export default function GamesPageNewTesting() {
                                         >
                                             {trendingGames.map((game: any, i: number) => (
                                                 <SwiperSlide key={`v2_${game.game_id || game.report_game_id || i}`} className="overflow-visible">
-                                                    <PlayStoreHeroCardV2
+                                                    <PlayStoreHeroCardV4
                                                         game={game}
                                                         rank={i + 1}
                                                         onPlay={() => handleGameLaunch(game)}

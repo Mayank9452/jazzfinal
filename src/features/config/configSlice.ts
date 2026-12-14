@@ -6,20 +6,20 @@ export type ConfigType = {
   [key: string]: any; // for flexibility
 };
 
-// Load from localStorage safely
+// Load from sessionStorage safely
 const loadConfig = (): ConfigType | null => {
   try {
-    const saved = localStorage.getItem("appConfig");
+    const saved = sessionStorage.getItem("appConfig");
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
   }
 };
 
-// Save to localStorage
+// Save to sessionStorage
 const saveConfig = (config: ConfigType) => {
   try {
-    localStorage.setItem("appConfig", JSON.stringify(config));
+    sessionStorage.setItem("appConfig", JSON.stringify(config));
   } catch (err) {
     console.error("Failed to save config:", err);
   }

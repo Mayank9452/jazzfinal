@@ -52,7 +52,6 @@ const UserIdHandler = () => {
       try {
         const decodedId = atob(testId);
         if (decodedId) {
-          localStorage.setItem("userId", decodedId);
           sessionStorage.setItem("userId", decodedId);
         }
       } catch (error) {

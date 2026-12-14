@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Wifi, Sparkles, Trophy, X } from "lucide-react";
+import { Wifi, Sparkles, Trophy, X, LoaderPinwheel } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import {
@@ -10,6 +10,7 @@ import {
     fetchJazzSpinJSONThunk,
     processJazzSpinWinThunk
 } from "../features/jazzSpinWin/jazzSpinWinSlice";
+import { fetchJazzProfileThunk } from "../features/jazzProfile/jazzProfileSlice";
 
 interface PopupSpinWheelProps {
     isShow: boolean;
@@ -171,6 +172,7 @@ export const PopupSpinWheel: React.FC<PopupSpinWheelProps> = ({ isShow, onClose 
                 try {
                     const actionRes: any = await dispatch(processJazzSpinWinThunk(rawId)).unwrap();
                     backendResult = actionRes?.data || actionRes;
+                    dispatch(fetchJazzProfileThunk());
                 } catch (err) {
                     console.error("Failed to process spin result:", err);
                 }
@@ -543,18 +545,11 @@ export const PopupSpinWheel: React.FC<PopupSpinWheelProps> = ({ isShow, onClose 
                                     </button>
 
                                     <div className="relative z-10 flex flex-col items-center">
-                                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FFCA20]/25 to-[#DFA208]/10 border-2 border-[#FFCA20]/60 flex items-center justify-center shadow-[0_0_25px_rgba(255,202,32,0.4)] mb-4">
-                                            <img
-                                                src="/assets/images/img/gold-coin.png"
-                                                alt="Reward"
-                                                className="w-12 h-12 object-contain drop-shadow-md"
-                                                onError={(e) => {
-                                                    (e.target as HTMLImageElement).style.display = "none";
-                                                }}
-                                            />
+                                        <div className="w-16 h-16 rounded-full border-2 border-[#FFCA20]/50 flex items-center justify-center mb-3">
+                                            <LoaderPinwheel className="w-8 h-8 text-[#FFCA20] animate-spin" />
                                         </div>
 
-                                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
+                                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-base font-semibold tracking-widest mb-2">
                                             <Sparkles className="w-3.5 h-3.5" />
                                             Congratulations!
                                         </div>

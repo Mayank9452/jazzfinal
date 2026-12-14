@@ -25,7 +25,7 @@ export const postJazzTestUser = async (testIdParam?: number | string) => {
     testIdParam ||
     urlTestId ||
     sessionStorage.getItem("testId") ||
-    localStorage.getItem("userId") ||
+    sessionStorage.getItem("userId") ||
     "Mg==";
 
   const encodedId = formatTestId(rawTestId);
@@ -55,10 +55,8 @@ export const postJazzTestUser = async (testIdParam?: number | string) => {
     try {
       const decoded = atob(returnedUserId);
       sessionStorage.setItem("userId", decoded);
-      localStorage.setItem("userId", decoded);
     } catch {
       sessionStorage.setItem("userId", String(returnedUserId));
-      localStorage.setItem("userId", String(returnedUserId));
     }
   }
   return json;
@@ -138,7 +136,7 @@ export const getJazzHomepageData = async (testIdParam?: number | string) => {
 
 // Fetch suggested games
 export const getJazzSuggestedGames = async () => {
-  const userId = localStorage.getItem("userId") || "1";
+  const userId = sessionStorage.getItem("userId") || "1";
   const body = new URLSearchParams({
     user_id: String(userId),
     game_type: "suggested",
@@ -160,7 +158,7 @@ export const getJazzSuggestedGames = async () => {
 
 // Fetch instant games
 export const getJazzInstantGames = async () => {
-  const userId = localStorage.getItem("userId") || "1";
+  const userId = sessionStorage.getItem("userId") || "1";
   const body = new URLSearchParams({
     user_id: String(userId),
     game_type: "genre",

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Dot, Info, Wifi, Gem, ChevronLeft, ArrowLeft, Play, Sparkles, Trophy, X } from "lucide-react";
+import { Dot, Info, Wifi, Gem, ChevronLeft, ArrowLeft, Play, Sparkles, Trophy, X, LoaderPinwheel } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import {
     fetchJazzSpinJSONThunk,
     processJazzSpinWinThunk
 } from "../features/jazzSpinWin/jazzSpinWinSlice";
+import { fetchJazzProfileThunk } from "../features/jazzProfile/jazzProfileSlice";
 
 import { TopBar } from "./TopBar";
 import { BottomNavBar } from "./BottomNavBar";
@@ -28,6 +29,7 @@ import ProductPopUpPageVoucher from "./ProductPopUpPageVoucher";
 import PopupBannerStaticUpdated from "./PopupBannerStaticUpdated";
 import SuccessPopUpPageUpdated from "./SuccessPopUpPageUpdated";
 import LosePopUpPage from "./LosePopUpPage";
+import { resolveUserAvatar } from "@/utils/userUtils";
 import { BottomNavBarNew } from "./BottomNavBarNew";
 // import RedeemSpinPopup from "./RedeemSpinPopup";
 
@@ -125,9 +127,11 @@ function SpinWheelUpdatedVoucher3({ }) {
     const dispatch = useAppDispatch();
 
     const { spinWinInfo, spinJSON, jsonStatus, infoStatus } = useAppSelector((state) => state.jazzSpinWin);
+    const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+    const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
     const spinWinData = spinJSON;
     const spinCheck = spinWinInfo;
-    const avatar = useAppSelector((state) => state?.profile?.data?.data?.user?.avatar) || localStorage.getItem("selectedAvatarImg") || "9.png";
+    const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
     const [result, setResult] = useState<any | null>(null);
     const [rotation, setRotation] = useState(0);
@@ -283,7 +287,11 @@ function SpinWheelUpdatedVoucher3({ }) {
 
     useEffect(() => {
         fetchData(false);
-        setPlaycoin(localStorage.getItem("playCoins"));
+        const coinsFromState =
+            (profileInfo as any)?.userInfo?.user_play_coins ??
+            (jazzHomeData as any)?.userInfo?.user_play_coins ??
+            "";
+        setPlaycoin(coinsFromState);
     }, []);
 
     useEffect(() => {
@@ -359,6 +367,7 @@ function SpinWheelUpdatedVoucher3({ }) {
                 try {
                     const actionRes: any = await dispatch(processJazzSpinWinThunk(rawId)).unwrap();
                     backendResult = actionRes?.data || actionRes;
+                    dispatch(fetchJazzProfileThunk());
                 } catch (err) {
                     console.error("Failed to process spin result:", err);
                 }
@@ -918,7 +927,12 @@ function SpinWheelUpdatedVoucher3({ }) {
                         onClose={() => setShowRedeemPopup(false)}
                         userCoins={getPlaycoin || 0}
                         onRedeem={() => {
-                            const currentCoins = Number(localStorage.getItem("playCoins") || 0);
+                            const currentCoins = Number(
+                                (profileInfo as any)?.userInfo?.user_play_coins ??
+                                (jazzHomeData as any)?.userInfo?.user_play_coins ??
+                                getPlaycoin ??
+                                0
+                            );
                             if (currentCoins < 50) {
                                 alert("You need at least 50 coins to redeem a spin!");
                                 return;
@@ -965,18 +979,11 @@ function SpinWheelUpdatedVoucher3({ }) {
                                 </button>
 
                                 <div className="relative z-10 flex flex-col items-center">
-                                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#FFCA20]/25 to-[#DFA208]/10 border-2 border-[#FFCA20]/60 flex items-center justify-center shadow-[0_0_25px_rgba(255,202,32,0.4)] mb-4">
-                                        <img
-                                            src="/assets/images/img/gold-coin.png"
-                                            alt="Reward"
-                                            className="w-12 h-12 object-contain drop-shadow-md"
-                                            onError={(e) => {
-                                                (e.target as HTMLImageElement).style.display = "none";
-                                            }}
-                                        />
+                                    <div className="w-16 h-16 rounded-full border-2 border-[#FFCA20]/50 flex items-center justify-center mb-3">
+                                        <LoaderPinwheel className="w-8 h-8 text-[#FFCA20] animate-spin" />
                                     </div>
 
-                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-base font-semibold tracking-widest mb-2">
                                         <Sparkles className="w-3.5 h-3.5" />
                                         Congratulations!
                                     </div>

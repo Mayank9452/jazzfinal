@@ -26,6 +26,7 @@ import {
   clearJazzNotificationsThunk,
 } from "@/features/jazzNotification/jazzNotificationSlice";
 import { BottomNavBarNew } from "./BottomNavBarNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 // Formatter for adding readable notification dates
 const formatNotificationDate = (dateString: string, t: any) => {
@@ -121,8 +122,8 @@ export default function NotificationJazz() {
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
   const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
-  const userInfo = (jazzHomeData as any)?.userInfo;
-  const avatar = userInfo?.user_image || localStorage.getItem("selectedAvatarImg") || "9.png";
+  const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+  const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
   const {
     notifications,

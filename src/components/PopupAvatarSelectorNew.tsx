@@ -35,7 +35,7 @@ interface PopupAvatarSelectorProps {
     userImages?: UserAvatarItem[];
 }
 
-const AVAILABLE_AVATAR_COUNT = 17;
+const AVAILABLE_AVATAR_COUNT = 34;
 const AVAILABLE_AVATAR_FILES = new Set(
     Array.from({ length: AVAILABLE_AVATAR_COUNT }, (_, i) => `${i + 1}.png`)
 );
@@ -210,7 +210,7 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
                                                         setErrorMessage(null);
                                                         onSelect(avatar);
                                                     }}
-                                                    className={`relative aspect-square w-full rounded-[2rem] bg-white/10 border transition-all duration-200 active:scale-95 flex items-center justify-center ${isSelected
+                                                    className={`relative aspect-square w-full rounded-[2rem] border transition-all duration-200 active:scale-95 flex items-center justify-center ${isSelected
                                                         ? "ring-2 ring-brand-yellow-100 ring-offset-2 ring-offset-[#111] border-transparent scale-105"
                                                         : isAffordable
                                                             ? "ring-0 border-white/10 hover:border-white/20 hover:bg-white/15"
@@ -239,11 +239,11 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
 
                                                 {/* Cost layout below image */}
                                                 <div className="flex items-center gap-1 bg-[#5e5e5e47] px-2 py-0.5 rounded-full border border-white/5">
-                                                    <span className={`text-xs font-medium ${isAffordable ? "text-white" : "text-brand-gold-100 font-extrabold"}`}>
+                                                    <span className={`text-sm font-medium ${isAffordable ? "text-white" : "text-brand-gold-100 font-extrabold"}`}>
                                                         {cost > 0 ? cost : "Free"}
                                                     </span>
                                                     {cost > 0 && (
-                                                        <Coins className="w-3 h-3 text-[#FFCA20] shrink-0" />
+                                                        <Coins className="w-4 h-4 font-bold text-[#FFCA20] shrink-0" />
                                                     )}
                                                 </div>
                                             </div>
@@ -383,11 +383,11 @@ const PopupAvatarSelectorNew: React.FC<PopupAvatarSelectorProps> = ({
                                 <div className="w-20 h-20 rounded-full bg-[#FFCA20]/15 border-2 border-[#FFCA20]/60 flex items-center justify-center mb-3">
                                     <Trophy className="w-10 h-10 text-[#FFCA20]" />
                                 </div>
-                                <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
+                                {/* <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFCA20]/15 border border-[#FFCA20]/40 text-[#FFCA20] text-[11px] font-black uppercase tracking-widest mb-2">
                                     <Sparkles className="w-3.5 h-3.5" />
                                     Avatar Unlocked!
-                                </div>
-                                <h3 className="text-xl font-black text-white mb-2">
+                                </div> */}
+                                <h3 className="text-xl font-bold text-[#ffc200] leading-tight mb-3">
                                     Congratulations
                                 </h3>
                                 <p className="text-sm text-white/85">

@@ -23,6 +23,7 @@ import { TopBarUpdated } from "./TopBarUpdated";
 import { TopBarUpdatedNew } from "./TopBarUpdatedNew";
 import { BottomNavBarNew } from "./BottomNavBarNew";
 import PopupAvatarSelectorNew, { AvatarSaveResult } from "./PopupAvatarSelectorNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 // Helper function to format phone number
 const phoneShowFormat = (phone: string | undefined): string => {
     if (!phone) return "";
@@ -82,17 +83,9 @@ export default function SettingsPageNewStatic() {
     const [subStatus, setSubStatus] = useState<"Subscribed" | "Unsubscribed">("Subscribed");
     const isDark = resolvedTheme === "dark";
     useEffect(() => {
-        const userImg = user?.user_image || user?.user_profile_img;
-        if (userImg) {
-            const imgWithExt = userImg.endsWith(".png") ? userImg : `${userImg}.png`;
-            setSelectedAvatar(imgWithExt);
-            setCurrentAvatar(imgWithExt);
-            localStorage.setItem("selectedAvatarImg", imgWithExt);
-        } else {
-            const localImg = localStorage.getItem("selectedAvatarImg") || "9.png";
-            setSelectedAvatar(localImg);
-            setCurrentAvatar(localImg);
-        }
+        const resolvedImg = resolveUserAvatar(profileInfo, jazzHomeData);
+        setSelectedAvatar(resolvedImg);
+        setCurrentAvatar(resolvedImg);
 
         const rawRewardCoins =
             user?.user_reward_coins ?? activeProfile?.user_reward_coins;
@@ -100,7 +93,6 @@ export default function SettingsPageNewStatic() {
             const coinsNum = Number(String(rawRewardCoins).replace(/,/g, ""));
             if (!Number.isNaN(coinsNum)) {
                 setUserCoins(coinsNum);
-                localStorage.setItem("rewardCoins", String(coinsNum));
             }
         }
 
@@ -144,7 +136,6 @@ export default function SettingsPageNewStatic() {
 
             setSelectedAvatar(finalImg);
             setCurrentAvatar(finalImg);
-            localStorage.setItem("selectedAvatarImg", finalImg);
 
             const updatedRawRewardCoins =
                 res?.user_reward_coins ??
@@ -154,7 +145,6 @@ export default function SettingsPageNewStatic() {
                 const updatedCoins = Number(String(updatedRawRewardCoins).replace(/,/g, ""));
                 if (!Number.isNaN(updatedCoins)) {
                     setUserCoins(updatedCoins);
-                    localStorage.setItem("rewardCoins", String(updatedCoins));
                 }
             } else {
                 setUserCoins((prev) => Math.max(0, prev - cost));
@@ -218,7 +208,7 @@ export default function SettingsPageNewStatic() {
                     {/* Profile Picture Section */}
                     <div className="mt-4 flex flex-col items-center">
                         <HexagonalAvatarFrame
-                            imageUrl={`/assets/users/${selectedAvatar}`}
+                            imageUrl={`/assets/users/${currentAvatar}`}
                             onEditClick={() => {
                                 setSelectedAvatar(currentAvatar);
                                 setShowModal(true);
@@ -447,7 +437,10 @@ export default function SettingsPageNewStatic() {
             {/* Avatar Modal */}
             <PopupAvatarSelectorNew
                 isShow={showModal}
-                onClose={() => setShowModal(false)}
+                onClose={() => {
+                    setSelectedAvatar(currentAvatar);
+                    setShowModal(false);
+                }}
                 selectedAvatar={selectedAvatar}
                 currentAvatar={currentAvatar}
                 onSelect={(avatar) => setSelectedAvatar(avatar)}

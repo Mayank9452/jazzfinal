@@ -16,7 +16,7 @@ export function DailyLoginBannerCard({ onClick }: { onClick: () => void }) {
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
-    const savedStreak = localStorage.getItem("gamenow_daily_streak");
+    const savedStreak = sessionStorage.getItem("gamenow_daily_streak");
     if (savedStreak) setStreak(Number(savedStreak));
   }, []);
 
@@ -78,9 +78,9 @@ export function DailyLoginBonusPopup({ isOpen, onClose, onRewardClaimed }: Daily
   };
 
   useEffect(() => {
-    const savedClaimed = localStorage.getItem("gamenow_daily_claimed_days");
-    const savedLastClaim = localStorage.getItem("gamenow_daily_last_claim_date");
-    const savedStreak = localStorage.getItem("gamenow_daily_streak");
+    const savedClaimed = sessionStorage.getItem("gamenow_daily_claimed_days");
+    const savedLastClaim = sessionStorage.getItem("gamenow_daily_last_claim_date");
+    const savedStreak = sessionStorage.getItem("gamenow_daily_streak");
 
     let claimedList: number[] = [];
     if (savedClaimed) {
@@ -111,14 +111,14 @@ export function DailyLoginBonusPopup({ isOpen, onClose, onRewardClaimed }: Daily
         currentStreak = 1;
         setStreak(1);
         setClaimedDays([]);
-        localStorage.setItem("gamenow_daily_streak", "1");
-        localStorage.removeItem("gamenow_daily_claimed_days");
+        sessionStorage.setItem("gamenow_daily_streak", "1");
+        sessionStorage.removeItem("gamenow_daily_claimed_days");
         claimedList = [];
       } else if (!isClaimedToday) {
         const nextStreak = currentStreak + 1 > 15 ? 1 : currentStreak + 1;
         currentStreak = nextStreak;
         setStreak(nextStreak);
-        localStorage.setItem("gamenow_daily_streak", String(nextStreak));
+        sessionStorage.setItem("gamenow_daily_streak", String(nextStreak));
       }
     }
 
@@ -131,9 +131,9 @@ export function DailyLoginBonusPopup({ isOpen, onClose, onRewardClaimed }: Daily
       setStreak(1);
       setActiveDay(1);
       setClaimedToday(false);
-      localStorage.removeItem("gamenow_daily_claimed_days");
-      localStorage.setItem("gamenow_daily_streak", "1");
-      localStorage.removeItem("gamenow_daily_last_claim_date");
+      sessionStorage.removeItem("gamenow_daily_claimed_days");
+      sessionStorage.setItem("gamenow_daily_streak", "1");
+      sessionStorage.removeItem("gamenow_daily_last_claim_date");
     }
   }, [isOpen]);
 
@@ -164,8 +164,8 @@ export function DailyLoginBonusPopup({ isOpen, onClose, onRewardClaimed }: Daily
     setClaimedDays(nextClaimed);
     setClaimedToday(true);
 
-    localStorage.setItem("gamenow_daily_claimed_days", JSON.stringify(nextClaimed));
-    localStorage.setItem("gamenow_daily_last_claim_date", todayStr);
+    sessionStorage.setItem("gamenow_daily_claimed_days", JSON.stringify(nextClaimed));
+    sessionStorage.setItem("gamenow_daily_last_claim_date", todayStr);
 
     const currentReward = REWARDS.find(r => r.day === activeDay);
     if (!currentReward) return;

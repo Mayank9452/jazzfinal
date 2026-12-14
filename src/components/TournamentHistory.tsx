@@ -3,7 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import {
   Trophy, Calendar, Gift, Gamepad2,
-  ArrowLeft, Coins
+  ArrowLeft, Coins,
+  XCircle,
+  CheckCircle2
 } from "lucide-react";
 import { TopBar } from "./TopBar";
 import { BottomNavBar } from "./BottomNavBar";
@@ -13,6 +15,7 @@ import { useAppDispatch, useAppSelector } from "@/app/hooks";
 import { fetchJazzHistoryThunk } from "@/features/jazzHistory/jazzHistorySlice";
 import WaitLoader from "./GameLoader";
 import { BottomNavBarNew } from "./BottomNavBarNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 const Currency = "Rs";
 
 function formatDateRange(start: string, end: string) {
@@ -217,12 +220,7 @@ function StatusBadge({ status }: { status: "WON" | "ACTIVE" | "ENDED" }) {
 }
 
 const LOCAL_IMAGES = [
-  "/assets/images/01.png",
-  "/assets/images/02.png",
-  "/assets/images/03.png",
-  "/assets/images/knideNinja-portrait.png",
-  "/assets/images/285-380-element.png",
-  "/assets/images/character.png"
+  "/assets/images/1.png",
 ];
 
 const LIGHT_BANNER_GRADIENTS = [
@@ -238,12 +236,12 @@ const TournamentHistory: React.FC = () => {
   const dispatch = useAppDispatch();
   const { t } = useLanguage();
   const { resolvedTheme } = useTheme();
-  const [avatar, setAvatar] = useState<string>(
-    () => localStorage.getItem("selectedAvatarImg") || "9.png"
-  );
+  const { historyData, status } = useAppSelector((state) => state.jazzHistory);
+  const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+  const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
+  const avatar = resolveUserAvatar(profileInfo, historyData || jazzHomeData);
   const isDark = resolvedTheme === "dark";
 
-  const { historyData, status } = useAppSelector((state) => state.jazzHistory);
   const loading = status === "loading";
   const tournaments: any[] = Array.isArray((historyData as any)?.tournamentsList)
     ? (historyData as any).tournamentsList
@@ -252,20 +250,6 @@ const TournamentHistory: React.FC = () => {
   useEffect(() => {
     dispatch(fetchJazzHistoryThunk());
   }, [dispatch]);
-
-  useEffect(() => {
-    if (!historyData) return;
-    const data: any = historyData;
-
-    const userImg = data?.userInfo?.user_image;
-    if (userImg) {
-      const normalizedImg = String(userImg).endsWith(".png")
-        ? String(userImg)
-        : `${userImg}.png`;
-      setAvatar(normalizedImg);
-      localStorage.setItem("selectedAvatarImg", normalizedImg);
-    }
-  }, [historyData]);
 
   const formatDateTimeParts = (dateStr?: string | null) => {
     if (!dateStr) return { dateText: "-", timeText: "" };
@@ -528,7 +512,7 @@ const TournamentHistory: React.FC = () => {
                     item.tournament_name || item.game_name || "Tournament";
                   const coverImage =
                     item.game_image_url ||
-                    LOCAL_IMAGES[index % LOCAL_IMAGES.length];
+                    LOCAL_IMAGES[0];
 
                   const cardBg = isDark
                     ? "bg-gradient-to-br from-[#6e6e6e6e] to-[#191919]/30 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.07)]"
@@ -559,7 +543,7 @@ const TournamentHistory: React.FC = () => {
                           className="relative z-10 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                           onError={(e) => {
                             const fallback =
-                              LOCAL_IMAGES[index % LOCAL_IMAGES.length];
+                              LOCAL_IMAGES[0];
                             if ((e.target as HTMLImageElement).src !== fallback) {
                               (e.target as HTMLImageElement).src = fallback;
                             }

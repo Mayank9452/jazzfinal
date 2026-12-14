@@ -7,6 +7,7 @@ import { useLanguage } from "./context/LanguageContext"
 import { useTheme } from "next-themes"
 import { unsubscribeUser } from "@/features/bidProfile/profileSlice"
 import PopupBannerUnsubscribe from "./PopupBannerUnsubscribe"
+import { resolveUserAvatar } from "@/utils/userUtils"
 
 const formatCompactNumber = (number?: number) => {
     if (number === undefined || number === null) return 0;
@@ -39,19 +40,21 @@ export function TopBarUpdatedNew() {
     const { profileInfo } = useAppSelector((state) => state.jazzProfile);
     const { data: profileData } = useAppSelector((state) => state.profile);
 
-    const userInfo = (profileInfo as any)?.userInfo || response?.userInfo || response?.data?.userInfo;
+    const profileUser = (profileInfo as any)?.userInfo;
+    const homeUser = response?.userInfo || response?.data?.userInfo;
+    const userInfo = profileUser || homeUser;
     const rawRewardCoins =
-        userInfo?.user_reward_coins ??
+        profileUser?.user_reward_coins ??
         (profileInfo as any)?.user_reward_coins ??
+        homeUser?.user_reward_coins ??
         response?.user_reward_coins ??
-        response?.data?.userInfo?.user_reward_coins ??
         response?.data?.diamonds ??
         profileData?.data?.userPoints ??
         0;
     const user_reward_coins = Number(String(rawRewardCoins).replace(/,/g, "")) || 0;
     const user_phone = userInfo?.user_phone;
-    const userName = localStorage.getItem("username") || userInfo?.user_name || "";
-    const avatar = userInfo?.user_profile_img ? `${userInfo.user_profile_img}.png` : (localStorage.getItem("selectedAvatarImg") || "9.png");
+    const userName = userInfo?.user_name || "";
+    const avatar = resolveUserAvatar(profileInfo, response);
 
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [mounted, setMounted] = useState(false);

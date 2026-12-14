@@ -408,7 +408,7 @@ export function BottomNavBarNew({
             try {
                 const testId =
                     sessionStorage.getItem("testId") ||
-                    localStorage.getItem("userId") ||
+                    sessionStorage.getItem("userId") ||
                     "Mg=="
                 const res: any = await dispatch(fetchJazzHomeDataThunk(testId)).unwrap()
                 heroTournament =

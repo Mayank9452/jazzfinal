@@ -1226,7 +1226,7 @@ const Home = () => {
   }, [waitingSpinCheck, infoStatus, isEligibleForTodaySpin]);
 
   useEffect(() => {
-    const savedLastClaim = localStorage.getItem("gamenow_daily_last_claim_date");
+    const savedLastClaim = sessionStorage.getItem("gamenow_daily_last_claim_date");
     const todayStr = new Date().toDateString();
     if (savedLastClaim !== todayStr) {
       const timer = setTimeout(() => {
@@ -1243,15 +1243,15 @@ const Home = () => {
     instantGamesStatus,
   } = useAppSelector((state) => state.jazzHome);
 
-  useEffect(() => {
-    const testId = sessionStorage.getItem("testId") || localStorage.getItem("userId") || "Mg==";
-    if (homeStatus === "idle") {
-      dispatch(fetchJazzHomeDataThunk(testId));
-    }
-    if (!jazzInstantGamesData && instantGamesStatus === "idle") {
-      dispatch(fetchJazzInstantGamesThunk());
-    }
-  }, [dispatch, homeStatus, jazzInstantGamesData, instantGamesStatus]);
+  // useEffect(() => {
+  //   const testId = sessionStorage.getItem("testId") || localStorage.getItem("userId") || "Mg==";
+  //   if (homeStatus === "idle") {
+  //     dispatch(fetchJazzHomeDataThunk(testId));
+  //   }
+  //   if (!jazzInstantGamesData && instantGamesStatus === "idle") {
+  //     dispatch(fetchJazzInstantGamesThunk());
+  //   }
+  // }, [dispatch, homeStatus, jazzInstantGamesData, instantGamesStatus]);
 
   const freegames =
     jazzHomePageData?.current_free_games?.map((game: any) => ({
@@ -1547,10 +1547,10 @@ const Home = () => {
       />
 
       {/* 3rd: Low Balance Popup */}
-      <LowBalancePopup
+      {/* <LowBalancePopup
         visible={showLowBalancePopup}
         onClose={() => setShowLowBalancePopup(false)}
-      />
+      /> */}
 
       {/* Spin Already Used Today Popup */}
       <SpinUsedPopup

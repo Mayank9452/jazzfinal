@@ -20,6 +20,7 @@ import { playJazzGameThunk } from "@/features/jazzGame/jazzGameSlice";
 import { getRewardDisplayInfo, RewardIcon } from "@/utils/rewardUtils";
 import { BottomNavBarNew } from "./BottomNavBarNew";
 import GameViewerNew from "./GameViewerNew";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 const decodePhpText = (raw?: string | null): string => {
     if (!raw) return "";
@@ -56,11 +57,8 @@ const TargetInfoPage: React.FC = () => {
         (state) => state.jazzTarget
     );
     const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
-    const avatar =
-        useAppSelector((state) => state.auth.user?.profile_image) ||
-        (jazzHomeData as any)?.userInfo?.user_image ||
-        localStorage.getItem("selectedAvatarImg") ||
-        "9.png";
+    const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+    const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
     const [isDarkTheme, setIsDarkTheme] = useState(true);
     useEffect(() => {
@@ -196,8 +194,9 @@ const TargetInfoPage: React.FC = () => {
             const playerProfileId =
                 data?.playerProfileId ||
                 data?.player_profile_id ||
+                (profileInfo as any)?.userInfo?.user_skillpod_player_id ||
                 (jazzHomeData as any)?.userInfo?.user_skillpod_player_id ||
-                localStorage.getItem("userId") ||
+                sessionStorage.getItem("userId") ||
                 "test-player";
 
             const gameboostId =
@@ -583,7 +582,7 @@ const TargetInfoPage: React.FC = () => {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={handleCloseExitModal}
-                            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+                            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
                         />
                         <motion.div
                             initial={{ scale: 0.85, opacity: 0, y: 20 }}

@@ -4,6 +4,8 @@ import { ChevronLeft, ArrowLeft } from "lucide-react";
 import { BottomNavBar } from "./BottomNavBar";
 import { useTheme } from "next-themes";
 import { BottomNavBarNew } from "./BottomNavBarNew";
+import { useAppSelector } from "@/app/hooks";
+import { resolveUserAvatar } from "@/utils/userUtils";
 
 const DarkModeBackground = () => (
   <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
@@ -59,6 +61,9 @@ export default function PrivacyPolicyPageNew() {
   const navigate = useNavigate();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
+  const { profileInfo } = useAppSelector((state) => state.jazzProfile);
+  const { data: jazzHomeData } = useAppSelector((state) => state.jazzHome);
+  const avatar = resolveUserAvatar(profileInfo, jazzHomeData);
 
   return (
     <>
@@ -99,7 +104,7 @@ export default function PrivacyPolicyPageNew() {
                 onClick={() => navigate("/settingsStatic")}
               >
                 <img
-                  src={`/assets/users/${localStorage.getItem("selectedAvatarImg") || "9.png"}`}
+                  src={`/assets/users/${avatar}`}
                   alt="User Avatar"
                   className="w-full h-full object-cover"
                   onError={(e) => {

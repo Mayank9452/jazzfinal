@@ -89,9 +89,8 @@ const GameIframeShell: React.FC<GameIframeShellProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`${
-        isOverlay ? "fixed inset-0 z-[9999]" : "relative"
-      } w-full h-[100dvh] bg-black flex flex-col overflow-hidden select-none`}
+      className={`${isOverlay ? "fixed inset-0 z-[9999]" : "relative"
+        } w-full h-[100dvh] bg-black flex flex-col overflow-hidden select-none`}
     >
       {/* Top Header Bar */}
       <div className="w-full h-11 bg-[#1a1a1a]/95 backdrop-blur-md border-b border-white/10 px-3 flex items-center justify-between text-white shrink-0 z-50">
@@ -107,10 +106,10 @@ const GameIframeShell: React.FC<GameIframeShellProps> = ({
         {showCountdown && countdownEnd ? (
           <div className="flex items-center justify-center gap-1.5 text-xs font-bold min-w-0">
             <Clock className="w-3.5 h-3.5 text-[#FFCA20] shrink-0" />
-            <span className="text-white/75 text-[11px] font-semibold whitespace-nowrap">
+            {/* <span className="text-white/75 text-[11px] font-semibold whitespace-nowrap">
               Ends In
-            </span>
-            <div className="flex items-center gap-0.5 text-[11px] font-bold">
+            </span> */}
+            <div className="flex items-center gap-0.5 text-xs font-bold">
               <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/10 text-white">
                 {timeLeft.days}d
               </span>

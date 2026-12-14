@@ -10,6 +10,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import { routes } from "./routes/routes";
 import { useAppDispatch, useAppSelector } from "./app/hooks";
 import { fetchJazzHomeDataThunk } from "./features/jazzHome/jazzHomeSlice";
+import { fetchJazzProfileThunk } from "./features/jazzProfile/jazzProfileSlice";
 import Home from "./pages/home/index";
 
 
@@ -47,9 +48,18 @@ const App: React.FC = () => {
   // ✅ Initial APIs
   useEffect(() => {
     const activeTestId = initialTestId || sessionStorage.getItem("testId") || "Mg==";
+    const hasExistingToken = Boolean(sessionStorage.getItem("authToken"));
+
+    if (hasExistingToken) {
+      dispatch(fetchJazzProfileThunk());
+    }
 
     // ✅ JAZZ API
-    dispatch(fetchJazzHomeDataThunk(activeTestId));
+    dispatch(fetchJazzHomeDataThunk(activeTestId)).then(() => {
+      if (!hasExistingToken && sessionStorage.getItem("authToken")) {
+        dispatch(fetchJazzProfileThunk());
+      }
+    });
   }, [dispatch, initialTestId]);
 
   // ✅ Clean testId query param without overwriting current route or history state
@@ -69,7 +79,7 @@ const App: React.FC = () => {
   }, [jazzHome.status]);
 
 
-  // ✅ JAZZ localStorage & sessionStorage setup
+  // ✅ JAZZ sessionStorage authToken setup
   useEffect(() => {
     const jazzData = jazzHome?.data;
 
@@ -79,12 +89,6 @@ const App: React.FC = () => {
       if (!existingToken && token) {
         sessionStorage.setItem("authToken", token);
       }
-
-      localStorage.setItem("playCoins", jazzData?.userInfo?.user_play_coins || "");
-
-      localStorage.setItem("username", jazzData?.userInfo?.user_name || "");
-
-      localStorage.setItem("tournamentID", jazzData?.heroTournaments?.[0]?.tournament_id || "");
 
       // ✅ Update token in state to allow routing access for Jazz
       setAuthToken(token);
